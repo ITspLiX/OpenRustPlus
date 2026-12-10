@@ -16,7 +16,7 @@ import { setTimeout as sleepWithSignal } from 'node:timers/promises';
 
 // Öffentliche Kennwerte der Rust+-Companion-App (dieselben wie im offiziellen Android-Client)
 const APP = {
-  apiKey: 'AIzaSyB5y2y-Tzqb4-I4Qnlsh_9naYv_TD8pCvY', projectId: 'rust-companion-app', gcmSenderId: '976529667804',
+  projectId: 'rust-companion-app', gcmSenderId: '976529667804',
   gmsAppId: '1:976529667804:android:d6f1ddeb4403b338fea619', packageName: 'com.facepunch.rust.companion',
   packageCert: 'E28D05345FB78A7A1A63D70F4A302DBF426CA5AD', expoProjectId: '49451aca-a822-41e6-ad59-955718d0ff9c',
 };
@@ -106,10 +106,11 @@ export function writeConfigFile(out, contents, { force = false } = {}) {
   }
 }
 
-export async function fcmRegister({ fetchFn = fetch, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
+export async function fcmRegister({ apiKey = process.env.RUSTPLUS_FIREBASE_API_KEY, fetchFn = fetch, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
+  if (typeof apiKey !== 'string' || !apiKey.trim() || /[\r\n]/.test(apiKey)) throw new Error('Set RUSTPLUS_FIREBASE_API_KEY to the Firebase client key for the Rust companion project. Never commit it.');
   const inst = JSON.parse(await request(fetchFn, `https://firebaseinstallations.googleapis.com/v1/projects/${APP.projectId}/installations`, {
     json: { fid: firebaseId(), appId: APP.gmsAppId, authVersion: 'FIS_v2', sdkVersion: 'a:17.0.0' },
-    headers: { Accept: 'application/json', 'X-Android-Package': APP.packageName, 'X-Android-Cert': APP.packageCert, 'x-firebase-client': FIREBASE_CLIENT, 'x-firebase-client-log-type': '3', 'x-goog-api-key': APP.apiKey, 'User-Agent': 'Dalvik/2.1.0 (Linux; U; Android 11; SM-A217F Build/RP1A.200720.012)' },
+    headers: { Accept: 'application/json', 'X-Android-Package': APP.packageName, 'X-Android-Cert': APP.packageCert, 'x-firebase-client': FIREBASE_CLIENT, 'x-firebase-client-log-type': '3', 'x-goog-api-key': apiKey, 'User-Agent': 'Dalvik/2.1.0 (Linux; U; Android 11; SM-A217F Build/RP1A.200720.012)' },
   }));
   const authToken = inst?.authToken?.token;
   if (!authToken) throw new Error('no-installation-token');
@@ -323,7 +324,7 @@ export async function main(argv = process.argv.slice(2), deps = {}) {
   if (!browser) { log(M.nobrowser); return 1; }
   try {
     signal?.throwIfAborted();
-    log(M.s1); const fcm = await fcmRegister({ fetchFn, sleep });
+    log(M.s1); const fcm = await fcmRegister({ apiKey: env.RUSTPLUS_FIREBASE_API_KEY, fetchFn, sleep });
     log(M.s2); const expo = await getExpoPushToken(fcm.fcm.token, fetchFn);
     signal?.throwIfAborted();
     log(M.s3); const token = await capture({ browser, headless: env.ORP_HEADLESS === '1', loginUrl: LOGIN_URL, signal });
