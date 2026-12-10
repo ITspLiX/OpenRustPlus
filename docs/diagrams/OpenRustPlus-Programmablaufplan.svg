@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1850" viewBox="0 0 1200 1850" role="img" aria-labelledby="title desc">
+<title id="title">OpenRustPlus – Programmablaufplan</title>
+<desc id="desc">Vereinfachter Ablauf des Anwendungsstarts, Pairings, Verbindungsaufbaus und der ereignisgesteuerten Verarbeitung. Die Hauptschleife repräsentiert asynchrone Ereignisse.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#526775"/></marker></defs>
+<style>text{font-family:Segoe UI,Arial,sans-serif;fill:#17313b} .node{fill:#fff;stroke:#9eb0b6;stroke-width:1.6}.decision{fill:#fff6e3;stroke:#c79b42;stroke-width:1.6}.terminal{fill:#163f46;stroke:#163f46;stroke-width:1.6}.terminalText{fill:#fff}.edge{fill:none;stroke:#526775;stroke-width:1.8;marker-end:url(#arrow)}.label{font-size:14px;fill:#526775}.small{font-size:14px;fill:#58717c}</style>
+<rect width="1200" height="1850" fill="#f3f6f7"/>
+<text x="60" y="60" font-size="15" letter-spacing="3" font-weight="600">OPENRUSTPLUS · TECHNISCHE DOKUMENTATION</text>
+<text x="60" y="110" font-size="38" font-weight="700">Programmablaufplan</text>
+<text x="60" y="143" font-size="17" fill="#58717c">Start, Verbindung und laufende Ereignisverarbeitung</text>
+
+<rect x="400" y="180" width="400" height="54" rx="27.0" class="terminal"/>
+<text x="600.0" y="213.0" text-anchor="middle" class="terminalText" font-size="17">
+<tspan x="600.0" dy="0">Anwendung starten</tspan>
+</text>
+<rect x="360" y="270" width="480" height="66" rx="12" class="node"/>
+<text x="600.0" y="309.0" text-anchor="middle" class="" font-size="17">
+<tspan x="600.0" dy="0">Konfiguration und gespeicherte Daten laden</tspan>
+</text>
+<rect x="360" y="375" width="480" height="72" rx="12" class="node"/>
+<text x="600.0" y="417.0" text-anchor="middle" class="" font-size="17">
+<tspan x="600.0" dy="0">Admin-Zugang und Fachmodule initialisieren</tspan>
+</text>
+<rect x="360" y="485" width="480" height="72" rx="12" class="node"/>
+<text x="600.0" y="527.0" text-anchor="middle" class="" font-size="17">
+<tspan x="600.0" dy="0">Webserver und Hintergrunddienste starten</tspan>
+</text>
+<path d="M600 585.0L750.0 635L600 685.0L450.0 635Z" class="decision"/>
+<text x="600" y="629.5" text-anchor="middle" class="" font-size="17">
+<tspan x="600" dy="0">Aktiver Server</tspan>
+<tspan x="600" dy="23">vorhanden?</tspan>
+</text>
+<rect x="905" y="590" width="245" height="90" rx="12" class="node"/>
+<text x="1027.5" y="629.5" text-anchor="middle" class="" font-size="17">
+<tspan x="1027.5" dy="0">Auf Serverauswahl</tspan>
+<tspan x="1027.5" dy="23">oder Pairing warten</tspan>
+</text>
+<rect x="905" y="720" width="245" height="90" rx="12" class="node"/>
+<text x="1027.5" y="759.5" text-anchor="middle" class="" font-size="17">
+<tspan x="1027.5" dy="0">Server speichern</tspan>
+<tspan x="1027.5" dy="23">und aktivieren</tspan>
+</text>
+<rect x="365" y="745" width="470" height="72" rx="12" class="node"/>
+<text x="600.0" y="787.0" text-anchor="middle" class="" font-size="17">
+<tspan x="600.0" dy="0">Rust-Verbindung aufbauen</tspan>
+</text>
+<path d="M600 855.0L750.0 905L600 955.0L450.0 905Z" class="decision"/>
+<text x="600" y="899.5" text-anchor="middle" class="" font-size="17">
+<tspan x="600" dy="0">Verbindung</tspan>
+<tspan x="600" dy="23">erfolgreich?</tspan>
+</text>
+<rect x="50" y="865" width="270" height="80" rx="12" class="node"/>
+<text x="185.0" y="899.5" text-anchor="middle" class="" font-size="17">
+<tspan x="185.0" dy="0">Fehlerstatus melden</tspan>
+<tspan x="185.0" dy="23">und verzögert wiederholen</tspan>
+</text>
+<rect x="365" y="1015" width="470" height="82" rx="12" class="node"/>
+<text x="600.0" y="1050.5" text-anchor="middle" class="" font-size="17">
+<tspan x="600.0" dy="0">Server-, Team-, Karten-</tspan>
+<tspan x="600.0" dy="23">und Gerätedaten laden</tspan>
+</text>
+<rect x="365" y="1140" width="470" height="72" rx="12" class="node"/>
+<text x="600.0" y="1182.0" text-anchor="middle" class="" font-size="17">
+<tspan x="600.0" dy="0">Auf Ereignisse und Aktionen reagieren</tspan>
+</text>
+<path d="M600 1255.0L730.0 1300L600 1345.0L470.0 1300Z" class="decision"/>
+<text x="600" y="1306.0" text-anchor="middle" class="" font-size="17">
+<tspan x="600" dy="0">Auslöser</tspan>
+</text>
+<rect x="65" y="1400" width="320" height="110" rx="12" class="node"/>
+<text x="225.0" y="1438.0" text-anchor="middle" class="" font-size="17">
+<tspan x="225.0" dy="0">Webaktion</tspan>
+<tspan x="225.0" dy="23">Sitzung und Rechte prüfen,</tspan>
+<tspan x="225.0" dy="23">Aktion ausführen</tspan>
+</text>
+<rect x="440" y="1400" width="320" height="110" rx="12" class="node"/>
+<text x="600.0" y="1438.0" text-anchor="middle" class="" font-size="17">
+<tspan x="600.0" dy="0">Chatbefehl</tspan>
+<tspan x="600.0" dy="23">Chat-Master, Befehl und</tspan>
+<tspan x="600.0" dy="23">Berechtigungen prüfen</tspan>
+</text>
+<rect x="815" y="1400" width="320" height="110" rx="12" class="node"/>
+<text x="975.0" y="1438.0" text-anchor="middle" class="" font-size="17">
+<tspan x="975.0" dy="0">Spielereignis / Push / Timer</tspan>
+<tspan x="975.0" dy="23">Ereignis auswerten,</tspan>
+<tspan x="975.0" dy="23">ggf. Benachrichtigung senden</tspan>
+</text>
+<rect x="340" y="1560" width="520" height="90" rx="12" class="node"/>
+<text x="600.0" y="1599.5" text-anchor="middle" class="" font-size="17">
+<tspan x="600.0" dy="0">Zustand aktualisieren; bei Bedarf speichern</tspan>
+<tspan x="600.0" dy="23">und verbundene Clients informieren</tspan>
+</text>
+<rect x="50" y="1135" width="245" height="95" rx="12" class="node"/>
+<text x="172.5" y="1165.5" text-anchor="middle" class="" font-size="17">
+<tspan x="172.5" dy="0">Bei SIGINT / SIGTERM:</tspan>
+<tspan x="172.5" dy="23">Dienste stoppen, Master</tspan>
+<tspan x="172.5" dy="23">freigeben, Daten speichern</tspan>
+</text>
+<rect x="50" y="1270" width="245" height="54" rx="27.0" class="terminal"/>
+<text x="172.5" y="1303.0" text-anchor="middle" class="terminalText" font-size="17">
+<tspan x="172.5" dy="0">Prozess beenden</tspan>
+</text>
+<path d="M600 234V270" class="edge"/>
+<path d="M600 336V375" class="edge"/>
+<path d="M600 447V485" class="edge"/>
+<path d="M600 557V585" class="edge"/>
+<path d="M600 685V745" class="edge"/>
+<path d="M600 817V855" class="edge"/>
+<path d="M600 955V1015" class="edge"/>
+<path d="M600 1097V1140" class="edge"/>
+<path d="M600 1212V1255" class="edge"/>
+<path d="M750 635H905" class="edge"/>
+<text x="810" y="621" class="label">Nein</text>
+<path d="M1027 680V720" class="edge"/>
+<path d="M905 765H855V781H835" class="edge"/>
+<text x="632" y="717" text-anchor="middle" class="label" font-size="14">
+<tspan x="632" dy="0">Ja</tspan>
+</text>
+<path d="M450 905H320" class="edge"/>
+<text x="360" y="891" class="label">Nein</text>
+<path d="M185 865V781H365" class="edge"/>
+<text x="632" y="988" text-anchor="middle" class="label" font-size="14">
+<tspan x="632" dy="0">Ja</tspan>
+</text>
+<path d="M365 1160H325V945H185" class="edge" stroke-dasharray="6 5"/>
+<text x="225" y="1040" class="label">Abbruch</text>
+<path d="M365 1190H295" class="edge" stroke-dasharray="6 5"/>
+<path d="M172 1230V1270" class="edge"/>
+<path d="M470 1300H225V1400" class="edge"/>
+<path d="M600 1345V1400" class="edge"/>
+<path d="M730 1300H975V1400" class="edge"/>
+<path d="M225 1510V1535H600V1560" class="edge"/>
+<path d="M600 1510V1560" class="edge"/>
+<path d="M975 1510V1535H600" class="edge"/>
+<path d="M860 1605H1170V1176H835" class="edge"/>
+<text x="990" y="1135" class="label">Nächstes Ereignis</text>
+<line x1="60" y1="1710" x2="1140" y2="1710" stroke="#c8d4d8"/>
+<text x="60" y="1744" font-size="15" font-weight="600">Leseschlüssel</text>
+<text x="60" y="1772" class="small">Abgerundet = Start / Ende · Rechteck = Verarbeitung · Raute = Entscheidung / Verzweigung</text>
+<text x="60" y="1800" class="small">Vereinfachte Darstellung: Ereignisse und Hintergrunddienste laufen asynchron, nicht als blockierende Schleife.</text>
+<text x="60" y="1828" class="small">Quelle: ITspLiX/OpenRustPlus · src/index.js, src/rust.js, src/server.js, src/pairing.js · Stand: 10.12.2026</text>
+</svg>
