@@ -1,0 +1,25 @@
+flowchart TD
+  A([Anwendung starten]) --> B[Konfiguration und gespeicherte Daten laden]
+  B --> C[Admin-Zugang und Fachmodule initialisieren]
+  C --> D[Webserver und Hintergrunddienste starten]
+  D --> E{Aktiver Server vorhanden?}
+  E -->|Nein| F[Auf Serverauswahl oder Pairing warten]
+  F --> G[Serverdaten speichern und Server aktivieren]
+  G --> H[Verbindung zum Rust-Server aufbauen]
+  E -->|Ja| H
+  H --> I{Verbindung erfolgreich?}
+  I -->|Nein| J[Fehlerstatus melden und verzögert erneut versuchen]
+  J --> H
+  I -->|Ja| K[Server-, Team-, Karten- und Gerätedaten laden]
+  K --> L[Auf Ereignisse und Aktionen reagieren]
+  L --> M{Auslöser}
+  M --> N[Webaktion: Sitzung und Rechte prüfen, Aktion ausführen]
+  M --> O[Chatbefehl: Chat-Master, Befehl und Berechtigungen prüfen]
+  M --> P[Spielereignis, Push oder Timer verarbeiten]
+  N --> Q[Zustand aktualisieren; bei Bedarf speichern und Clients informieren]
+  O --> Q
+  P --> Q
+  Q --> L
+  L -. Verbindungsabbruch .-> J
+  L -. SIGINT / SIGTERM .-> R[Discord-Gateway stoppen, Chat-Master freigeben, Daten speichern]
+  R --> S([Prozess beenden])
