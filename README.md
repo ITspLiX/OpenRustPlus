@@ -175,3 +175,9 @@ For the optional Steam friends picker, add a user Web API key under **Admin → 
 
 ## Team leaderboard statistics
 The Team Stats tab and !stats [name] [lifetime] use the public RustForNoobs Monthly Quad EU leaderboard, queried by team Steam64 IDs. The isolated stats service has no published host port or application-data volume, a read-only root filesystem, resource limits, and only visits rustfornoobs.com. Results are cached for 10 minutes; unknown players stay unavailable, never inferred as zero. !deaths retains ORP's own observed-death count. The collector uses the public interactive page; changes to that page can temporarily make collection unavailable. This is not a Rust+ PvP API. Other Rust servers do not inherit RFN statistics.
+
+### Firebase client configuration
+
+The account-registration helper requires `RUSTPLUS_FIREBASE_API_KEY` in its process environment. Supply the client key associated with the Rust companion Firebase project through your local secret manager; an arbitrary key from another Google project will not work. The repository no longer embeds that value. Do not put keys in commits, screenshots or shell history. Existing imported accounts do not require re-registration. Rebuild downloadable Connect packages after updating the helper.
+
+Removing a value from the latest source does not erase earlier commits or close GitHub secret-scanning alerts. Only the key owner can restrict or revoke the original key.
