@@ -1,0 +1,11 @@
+# Add these site blocks to the existing Caddy configuration.
+# Set ORP_LIVE_UPSTREAM and ORP_TEST_UPSTREAM in Caddy's service environment
+# to the new Docker VM's Tailscale address, for example 100.x.y.z:8080/8081.
+# Do not replace the existing Caddyfile or its other sites.
+rustplus.haschk.de {
+    reverse_proxy {$ORP_LIVE_UPSTREAM}
+}
+
+rustplus-test.haschk.de {
+    reverse_proxy {$ORP_TEST_UPSTREAM}
+}

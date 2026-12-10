@@ -1,0 +1,31 @@
+{
+  "source": "BuildPlayer-AssetScene-monument.1 / launch_site_1.prefab",
+  "extractedObjectFile": "launch-root-objects.json",
+  "sourceSha256": "367e8352d6914964398a7da381028f3a549c8b8416e4922d55bcfad4b3f1f6da",
+  "anchors": [
+    {
+      "text": "WEST\nENTRANCE",
+      "localX": 264.5,
+      "localZ": 58.875,
+      "sourceObject": "cobalt_office_sign (2)",
+      "sourceObjectId": 10432,
+      "sourceRole": "West perimeter road crossing and entrance sign"
+    },
+    {
+      "text": "EAST\nENTRANCE",
+      "localX": 264.5,
+      "localZ": -91.75,
+      "sourceObject": "cobalt_office_sign (1)",
+      "sourceObjectId": 12532,
+      "sourceRole": "East perimeter road crossing and entrance sign"
+    },
+    {
+      "text": "GREEN ROOM",
+      "localX": 94.25999450683594,
+      "localZ": 98.12999725341797,
+      "sourceObject": "portacabin_building_600_900_a_blue (1)",
+      "sourceObjectId": 31041,
+      "sourceRole": "Ground-floor cabin of the stacked block beside the triple-silo end"
+    }
+  ]
+}

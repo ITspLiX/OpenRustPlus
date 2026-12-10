@@ -1,0 +1,99 @@
+{
+  "sourceRoot": "assets/bundled/prefabs/autospawn/monument/large/trainyard_1.prefab",
+  "sourceScene": 6,
+  "prefabId": 4273840478,
+  "objectsSha256": "c260376f2a57807fe8a115045985345a5e967bf6ecac1ddd3066bf92b68d654a",
+  "manifestExportSha256": "5988a302023126a37a0b1f666e533f753f10d6905ce6b1029967414370229cb2",
+  "guide": "https://eip.gg/rust/guides/train-yard-monument/",
+  "note": "Guide image is oblique. Use original Transform coordinates; do not scale guide image coordinates into the map. Guide does not verify live loot or current puzzle item counts.",
+  "points": [
+    {
+      "text": "WATER TOWER",
+      "localX": -41.375,
+      "localZ": -38.75,
+      "sourceObject": "water_tower_industrial",
+      "sourceObjectId": 8143,
+      "sourceRole": "Original water tower"
+    },
+    {
+      "text": "TRAIN CAR UNLOADER",
+      "localX": -8,
+      "localZ": 42.755001068115234,
+      "sourceObject": "coaling_tower",
+      "sourceObjectId": 6685,
+      "sourceRole": "Original coal/unloading structure; guide location 2"
+    },
+    {
+      "text": "SWITCH TOWER",
+      "localX": 109.39701080322266,
+      "localZ": -46.82501220703125,
+      "sourceObject": "power_generator_a",
+      "sourceObjectId": 8912,
+      "sourceRole": "Rooftop generator on the puzzle tower; guide location 8"
+    },
+    {
+      "text": "GENERATOR ROOM / PUZZLE 1",
+      "localX": -31.030000686645508,
+      "localZ": 12.899993896484375,
+      "sourceObject": "PuzzleRoom1_1",
+      "sourceObjectId": 2755,
+      "sourceRole": "First puzzle room in the small generator building; guide location 3"
+    },
+    {
+      "text": "PUZZLE ROOM 2",
+      "localX": 45.66600036621094,
+      "localZ": 7.07598876953125,
+      "sourceObject": "PuzzleRoom2",
+      "sourceObjectId": 12390,
+      "sourceRole": "Original second puzzle-room object"
+    },
+    {
+      "text": "TRAIN TUNNEL",
+      "localX": -70.55000305175781,
+      "localZ": 6.340000152587891,
+      "sourceObject": "corridor_train_tunnel_entrance_b",
+      "sourceObjectId": 3808,
+      "sourceRole": "Original underground train entrance; guide location 1"
+    },
+    {
+      "text": "MAIN BUILDING",
+      "localX": 47.55000305175781,
+      "localZ": 26.43701171875,
+      "sourceObject": "industrial_bld_h",
+      "sourceObjectId": 3658,
+      "sourceRole": "Main industrial building; do not infer current card loot from the old guide"
+    },
+    {
+      "text": "REFINERY ROOM",
+      "localX": -51.625,
+      "localZ": -53.375,
+      "sourceObject": "industrial_bld_f",
+      "sourceObjectId": 8150,
+      "sourceRole": "Building next to the water tower identified as guide location 6"
+    },
+    {
+      "text": "BIG YELLOW · CLOSE",
+      "localX": -1.75,
+      "localZ": 0,
+      "sourceObject": "train_crane_a",
+      "sourceObjectId": 8946,
+      "sourceRole": "Front yellow gantry nearest the southern approach; guide location 10"
+    },
+    {
+      "text": "BIG YELLOW · FAR",
+      "localX": 25.686004638671875,
+      "localZ": -32.7750244140625,
+      "sourceObject": "train_crane_a",
+      "sourceObjectId": 9548,
+      "sourceRole": "Second yellow gantry beside the water-tower side; guide location 11"
+    },
+    {
+      "text": "REAR YELLOW CRANE",
+      "localX": 89.63999938964844,
+      "localZ": 58.3900146484375,
+      "sourceObject": "train_crane_a",
+      "sourceObjectId": 8237,
+      "sourceRole": "Third physical gantry behind the main building"
+    }
+  ]
+}

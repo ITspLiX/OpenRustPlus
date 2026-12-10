@@ -1,0 +1,18 @@
+[Unit]
+Description=Start OpenRustPlus after its Tailscale bind address is ready
+Requires=docker.service
+Wants=tailscaled.service network-online.target
+After=docker.service tailscaled.service network-online.target
+PartOf=docker.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/openrustplus/bin/start-after-tailscale.py --address 100.116.82.3 --container orp-live-openrustplus-1 --container orp-test-openrustplus-1
+RemainAfterExit=yes
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=200
+
+[Install]
+WantedBy=multi-user.target docker.service

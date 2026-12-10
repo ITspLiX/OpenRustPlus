@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {EventEmitter} from 'node:events';
+import {mkdtemp,rm,readFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {parseConveyorImport,gameConveyorFilter} from '../public/conveyor-format.js';
+test('team API saves every supplied preset, signed IDs, categories and independent limits; preserves rights',async t=>{
+ const dir=await mkdtemp(path.join(tmpdir(),'orp-conveyor-'));process.env.DATA_DIR=dir;
+ const auth=await import('../src/auth.js'),{createServer}=await import('../src/server.js');auth.addUser('maker','test-password-1','member');auth.addUser('guest','test-password-2','viewer');
+ const app={data:{conveyorFilters:[]},save(){}};const server=createServer({app,rust:Object.assign(new EventEmitter(),{s:{}}),heat:{},settings:{data:{}},pairing:{},commands:{},polls:new EventEmitter(),mapjob:new EventEmitter()});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(async()=>{await new Promise(r=>server.close(r));await rm(dir,{recursive:true,force:true});});
+ const origin='http://127.0.0.1:'+server.address().port;
+ const headers=(user='maker')=>({'Content-Type':'application/json',Cookie:'orp='+auth.makeToken({username:user})});
+ const catalogue=await(await fetch(origin+'/api/conveyor-items',{headers:headers('guest')})).json();assert.ok(catalogue.items.some(i=>i.short==='minigun'));
+ const {presets}=JSON.parse(await readFile(new URL('../public/conveyor-presets/index.json',import.meta.url)));
+ for(const preset of presets){const raw=JSON.parse(await readFile(new URL('../public/conveyor-presets/'+preset.file,import.meta.url)));const body=parseConveyorImport(raw,preset.name);const response=await fetch(origin+'/api/conveyor-filters',{method:'POST',headers:headers(),body:JSON.stringify(body)});const result=await response.json();assert.equal(response.status,200,JSON.stringify(result));assert.deepEqual(gameConveyorFilter(result.filter),raw,preset.name);}
+ const body={name:'Signed IDs',container:'large-box',slots:48,rules:[{itemId:-1211166256,max:512,buffer:128,min:64,isBlueprint:true}]};
+ const r=await fetch(origin+'/api/conveyor-filters',{method:'POST',headers:headers(),body:JSON.stringify(body)});const saved=await r.json();assert.equal(r.status,200,JSON.stringify(saved));assert.equal(saved.filter.rules[0].short,'ammo.rifle');assert.equal(saved.filter.rules[0].buffer,128);
+ const denied=await fetch(origin+'/api/conveyor-filters',{method:'POST',headers:headers('guest'),body:JSON.stringify(body)});assert.equal(denied.status,403);
+ const invalid=await fetch(origin+'/api/conveyor-filters',{method:'POST',headers:headers(),body:JSON.stringify({...body,rules:Array(31).fill(body.rules[0])})});assert.equal(invalid.status,400);
+ const cross=await fetch(origin+'/api/conveyor-filters',{method:'POST',headers:{...headers(),Origin:'https://foreign.example'},body:JSON.stringify(body)});assert.equal(cross.status,403);
+ const icon=await fetch(origin+'/api/item-icon/rifle.ak',{headers:headers('guest')});assert.equal(icon.status,200);assert.match(icon.headers.get('content-type'),/image\/png/);assert.ok(Buffer.from(await icon.arrayBuffer()).subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])));
+ assert.equal((await fetch(origin+'/api/item-icon/rifle.ak')).status,401);
+ const spaced=catalogue.items.find(item=>item.short==='military flamethrower');assert.ok(spaced);
+ const spacedResponse=await fetch(origin+'/api/conveyor-filters',{method:'POST',headers:headers(),body:JSON.stringify({...body,name:'Original spaced shortname',rules:[{itemId:spaced.id,short:spaced.short,max:1}]})});
+ const spacedSaved=await spacedResponse.json();assert.equal(spacedResponse.status,200,JSON.stringify(spacedSaved));assert.equal(gameConveyorFilter(spacedSaved.filter)[0].TargetItemName,spaced.short);
+ const malformed=await fetch(origin+'/api/conveyor-filters',{method:'POST',headers:headers(),body:JSON.stringify({...body,rules:[{short:'wood',max:true}]})});assert.equal(malformed.status,400);
+ assert.equal(app.data.conveyorFilters.length,9);
+});

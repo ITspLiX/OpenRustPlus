@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Industrial Conveyor · OpenRustPlus</title>
+  <script src="prefs-init.js?v=splix-r48"></script>
+  <link rel="stylesheet" href="style.css?v=splix-polish-r48">
+  <link rel="stylesheet" href="tool-shell.css?v=workbench-r15">
+  <link rel="stylesheet" href="conveyor.css?v=workbench-r15">
+</head>
+<body class="conveyor-page tool-page">
+  <header class="conveyor-head tool-header">
+    <a class="conveyor-brand" href="/">+ OpenRustPlus</a>
+    <nav class="tool-switcher" aria-label="Tools"><a href="/players.html">Server Players</a><a href="/genetics.html" >Genetics Lab</a><a href="/conveyor.html" aria-current="page">Conveyor</a></nav>
+    <span class="grow"></span>
+    <label class="tool-theme-control"><span>Theme</span><select id="toolTheme" aria-label="Page theme"></select></label>
+    <a class="conveyor-back" href="/">Dashboard</a>
+  </header>
+  <main class="conveyor-main">
+    <section class="conveyor-hero tool-hero">
+      <div class="tool-emblem"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="6" y="24" width="36" height="14" rx="7" stroke="currentColor" stroke-width="2.5"/><path d="M13 31h22M18 12h12v12H18zM24 7v5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="13" cy="31" r="2" fill="currentColor"/><circle cx="24" cy="31" r="2" fill="currentColor"/><circle cx="35" cy="31" r="2" fill="currentColor"/></svg></div>
+      <div><p class="conveyor-eyebrow">INDUSTRIAL WORKSPACE</p><h1>Industrial Conveyor</h1><p class="dim">Build the route. Set the limits. Keep your base moving.</p></div>
+      <div class="conveyor-toolbar"><label class="conveyor-upload">Import JSON<input id="importFilter" type="file" accept=".json,.txt,application/json,text/plain"></label><button id="newFilter" class="primary">New filter</button></div>
+    </section>
+    <div class="conveyor-workflow-strip" aria-label="Conveyor capabilities"><span><strong>30</strong> rules per conveyor</span><span><strong>7</strong> ready-made templates</span><span class="conveyor-native-tag">Native Rust JSON</span></div>
+    <div id="conveyorNotice" class="conveyor-notice" role="status" aria-live="polite"></div>
+    <details class="conveyor-paste"><summary>Paste Rust JSON</summary><textarea id="pasteFilterJson" rows="6" aria-label="Paste Rust conveyor JSON" placeholder="Paste the native JSON array copied from a conveyor…"></textarea><button id="openPastedFilter">Open in editor</button></details>
+    <section id="conveyorEditor"></section>
+    <section class="conveyor-library">
+      <div class="conveyor-library-title"><h2>Filter library</h2><span id="filterCount" class="chip">0</span></div>
+      <div class="conveyor-library-controls">
+        <input id="filterSearch" type="search" placeholder="Search filters or items…" aria-label="Search filters or items">
+        <label>Container<select id="containerFilter"></select></label>
+        <label>Collection<select id="collectionFilter"></select></label>
+        <details class="conveyor-categories"><summary id="categorySummary">Categories</summary><div id="categoryFilter" class="conveyor-category-grid"></div></details>
+        <label class="chk"><input id="favoritesOnly" type="checkbox"> Favorites only</label>
+        <div id="sortButtons" class="conveyor-sort"></div>
+        <button id="clearFilters">Clear filters</button>
+      </div>
+<details class="conveyor-item-filter"><summary>Contains all selected items · <span id="libraryItemCount">0/5</span></summary><input id="libraryItemSearch" type="search" placeholder="Find items in filters…" aria-label="Filter library by item"><div id="libraryItemMatches" class="conveyor-item-results"></div><div id="selectedLibraryItems" class="conveyor-tags"></div></details>
+      <div id="filterList" class="conveyor-list"></div>
+    </section>
+  </main>
+  <script type="module" src="tool-shell.js?v=polish-r48"></script>
+  <script type="module" src="conveyor-page.js?v=import-fix-r57"></script>
+</body>
+</html>

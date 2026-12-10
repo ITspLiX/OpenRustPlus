@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {createPlayerHistory} from '../src/player-history.js';
+test('history enforces server identity before returning name-based sessions',async()=>{
+ const calls=[],roster={target:()=>({host:'203.0.113.10',port:28015})};let address='wrong:1';const history=createPlayerHistory({roster,url:'http://internal',token:'secret',fetchFn:async(url,options)=>{calls.push(url);assert.equal(options.headers.Authorization,'Bearer secret');const data=url.endsWith('/health')?{server_address:address,last_poll_at:Date.now()/1000}:url.endsWith('/players')?[{name:'Raider',player_key:'a2s-name:123'}]:{name:'Raider',total_sessions:1,total_time_seconds:12,sessions:[{started_at:100,ended_at:120,score:0}]};return {ok:true,json:async()=>data};}});
+ assert.equal((await history.get('Raider')).status,'wrong_server');assert.equal(calls.length,1);address='203.0.113.10:28015';const result=await history.get('Raider');assert.equal(result.status,'ok');assert.equal(result.sessions[0].startedAt,100);assert.equal(result.identity,'name-only');assert.equal((await history.get('Other')).status,'not_found');
+});

@@ -1,0 +1,72 @@
+{
+  "sourceRoot": "assets/bundled/prefabs/autospawn/monument/large/airfield_1.prefab",
+  "sourceScene": 9,
+  "prefabId": 2720666271,
+  "objectsSha256": "c0c54bf331aac49c70200b390c77912d3d002fcf9c58cd6532b9f9e069fca35e",
+  "manifestExportSha256": "5988a302023126a37a0b1f666e533f753f10d6905ce6b1029967414370229cb2",
+  "points": [
+    {
+      "text": "HANGAR",
+      "localX": -29.8799991607666,
+      "localZ": 39,
+      "sourceObject": "hangar_airfield",
+      "sourceObjectId": 2352
+    },
+    {
+      "text": "HANGAR",
+      "localX": 9.119999885559082,
+      "localZ": 39,
+      "sourceObject": "hangar_airfield",
+      "sourceObjectId": 8918
+    },
+    {
+      "text": "HANGAR",
+      "localX": 49.369998931884766,
+      "localZ": 39,
+      "sourceObject": "hangar_airfield",
+      "sourceObjectId": 3409
+    },
+    {
+      "text": "WATCHTOWER",
+      "localX": -109.5,
+      "localZ": 62,
+      "sourceObject": "watch_tower_b",
+      "sourceObjectId": 2486
+    },
+    {
+      "text": "WATCHTOWER",
+      "localX": 113,
+      "localZ": 22,
+      "sourceObject": "watch_tower_b",
+      "sourceObjectId": 3285
+    },
+    {
+      "text": "WATCHTOWER",
+      "localX": 96.75,
+      "localZ": -101,
+      "sourceObject": "watch_tower_b",
+      "sourceObjectId": 4635
+    },
+    {
+      "text": "OFFICE",
+      "localX": -16.030000686645508,
+      "localZ": -89.80000305175781,
+      "sourceObject": "office_bld_a_ext",
+      "sourceObjectId": 4418
+    },
+    {
+      "text": "RED CARD ROOM",
+      "localX": 45.26300048828125,
+      "localZ": -31.013999938964844,
+      "sourceObject": "card_spawner_red",
+      "sourceObjectId": 4521
+    },
+    {
+      "text": "TRAIN TUNNEL",
+      "localX": -156.63999938964844,
+      "localZ": -92.48999786376953,
+      "sourceObject": "corridor_train_tunnel_entrance_b",
+      "sourceObjectId": 8942
+    }
+  ]
+}

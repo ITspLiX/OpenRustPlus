@@ -1,0 +1,105 @@
+{
+  "manifestExportSha256": "5988a302023126a37a0b1f666e533f753f10d6905ce6b1029967414370229cb2",
+  "sources": [
+    {
+      "sourceRoot": "assets/bundled/prefabs/autospawn/monument/large/powerplant_1.prefab",
+      "sourceScene": 5,
+      "prefabId": 158704173,
+      "objectsSha256": "aa11b399d12ea26e278aafb10f3166f0899b55af1051ed1f86bed0b8540bbafc",
+      "points": [
+        {
+          "text": "TRAIN TUNNEL",
+          "localX": -40.209999084472656,
+          "localZ": -76.37000274658203,
+          "sourceObject": "corridor_train_tunnel_entrance_b",
+          "sourceObjectId": 11917
+        },
+        {
+          "text": "GENERATOR",
+          "localX": 52.050994873046875,
+          "localZ": 75.30400085449219,
+          "sourceObject": "power_generator_a",
+          "sourceObjectId": 5356
+        },
+        {
+          "text": "GENERATOR",
+          "localX": -80.77799987792969,
+          "localZ": -75.81300354003906,
+          "sourceObject": "power_generator_a",
+          "sourceObjectId": 10527
+        }
+      ]
+    },
+    {
+      "sourceRoot": "assets/bundled/prefabs/autospawn/monument/large/water_treatment_plant_1.prefab",
+      "sourceScene": 7,
+      "prefabId": 3422899798,
+      "objectsSha256": "dfe30aba90bca26306e887da35fbaee04e1c5817362201377b9a8dd9e99cda66",
+      "points": [
+        {
+          "text": "TRAIN TUNNEL",
+          "localX": -6.5,
+          "localZ": -138.5,
+          "sourceObject": "corridor_train_tunnel_entrance_b",
+          "sourceObjectId": 3439
+        },
+        {
+          "text": "GENERATOR",
+          "localX": 67.16000366210938,
+          "localZ": -133.96002197265625,
+          "sourceObject": "power_generator_c",
+          "sourceObjectId": 7457
+        },
+        {
+          "text": "BROKEN TANK",
+          "localX": -51.775001525878906,
+          "localZ": -63.77496337890625,
+          "sourceObject": "industrial_sewage_tank_broken",
+          "sourceObjectId": 4625
+        },
+        {
+          "text": "SEWAGE TANK",
+          "localX": -51.875,
+          "localZ": -98.074951171875,
+          "sourceObject": "industrial_sewage_tank",
+          "sourceObjectId": 4680
+        },
+        {
+          "text": "BROKEN TANK",
+          "localX": -6,
+          "localZ": -96.7249755859375,
+          "sourceObject": "industrial_sewage_tank_broken",
+          "sourceObjectId": 7536
+        },
+        {
+          "text": "SEWAGE TANK",
+          "localX": 25.05500030517578,
+          "localZ": 16.625,
+          "sourceObject": "industrial_sewage_tank",
+          "sourceObjectId": 7544
+        },
+        {
+          "text": "SEWAGE TANK",
+          "localX": 41.025001525878906,
+          "localZ": -39.2750244140625,
+          "sourceObject": "industrial_sewage_tank",
+          "sourceObjectId": 9546
+        },
+        {
+          "text": "BROKEN TANK",
+          "localX": -11.974998474121094,
+          "localZ": 14.32501220703125,
+          "sourceObject": "industrial_sewage_tank_broken",
+          "sourceObjectId": 14772
+        },
+        {
+          "text": "SEWAGE TANK",
+          "localX": 39.42500305175781,
+          "localZ": -96.57501220703125,
+          "sourceObject": "industrial_sewage_tank",
+          "sourceObjectId": 14823
+        }
+      ]
+    }
+  ]
+}

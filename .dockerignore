@@ -1,0 +1,14 @@
+node_modules
+vendor
+data
+data-demo
+data-*
+rustplus.config.json
+.env
+.env.*
+*.log
+.git
+
+!public/vendor/
+!public/vendor/genetics-ocr/
+!public/vendor/genetics-ocr/**

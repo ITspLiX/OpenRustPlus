@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark">
+<title>Ship Builder · OpenRustPlus</title><link rel="stylesheet" href="style.css">
+</head>
+<body class="builder-page">
+  <header class="builder-head"><a class="builder-back" href="/">← OpenRustPlus</a><div class="grow"><strong id="shipName">Loading ship…</strong><span id="plotName" class="dim"></span><span id="connection" class="dim"></span></div><span id="driverStatus" class="dim">No driver</span><a href="/account.html">Account &amp; invites</a></header>
+  <main class="builder-main">
+    <section class="builder-tools">
+      <label>Piece<select id="pieceType"></select></label>
+      <label>Material<select id="pieceGrade"><option value="wood">Wood</option><option value="metal">Metal</option></select></label>
+      <label>Deck<select id="pieceLevel"><option value="0">Hull / deck</option><option value="1">Level 1</option><option value="2">Level 2</option><option value="3">Level 3</option></select></label>
+      <button id="rotate">Rotate · 0°</button><button id="undo">Undo</button><button id="redo">Redo</button>
+      <button id="invite" class="hidden">Invite editor</button><button id="revoke" class="hidden">Remove edit access</button>
+      <button id="inviteSteam" class="hidden">Invite by Steam ID</button>
+      <button id="import">Import plan</button><input id="planFile" type="file" accept=".json,application/json" hidden><button id="export">Export plan</button>
+    </section>
+    <div class="builder-workspace">
+      <div class="builder-canvas-wrap"><canvas id="plan" aria-label="Shared ship plan editor"></canvas></div>
+      <aside class="builder-info">
+        <h2>Ship plan</h2><p id="accessText" class="dim"></p><div id="participants" class="participant-list"></div>
+        <h3>Ship summary</h3><div id="summary"></div>
+        <h3>Simulator</h3>
+        <label class="sim-control">Wind direction <output id="windDirText">0°</output><input id="windDirection" type="range" min="0" max="359" value="0"></label>
+        <label class="sim-control">Wind strength <output id="windText">65%</output><input id="windStrength" type="range" min="0" max="100" value="65"></label>
+        <label class="sim-check"><input id="sailsDeployed" type="checkbox" checked> Sails deployed</label>
+        <label class="sim-check"><input id="enginesRunning" type="checkbox" checked> Engines running</label>
+        <label class="sim-check"><input id="anchorDropped" type="checkbox"> Anchor dropped</label>
+        <label class="sim-check"><input id="shallowWater" type="checkbox"> Shallow water</label>
+        <div id="simStats" class="sim-stats"></div>
+        <h3>Estimated course preview</h3>
+        <canvas id="voyage" width="360" height="180" style="width:100%;border-radius:12px;background:#102535" aria-label="Local estimated ship course"></canvas>
+        <p id="voyageStatus" class="hint">Paused · 0 m from start</p>
+        <button id="voyageToggle">Start preview</button><button id="voyageReset">Reset preview</button>
+        <p class="hint">Local preview of estimated speed and course. No terrain, collisions, waves or Rust server movement are modeled.</p>
+        <button id="takeWheel" class="primary">Take the wheel</button><button id="releaseWheel" class="hidden">Release the wheel</button>
+        <p class="hint">Driving controls: W/S throttle, A/D steering. This local model estimates speed and course; it does not reproduce Rust server physics or collision.</p>
+        <p class="hint">Click an empty cell to place a piece. Select a piece to change its material. Right-click to remove. Hull cells must stay connected.</p>
+      </aside>
+    </div>
+    <div id="builderError" class="err" role="alert"></div>
+  </main>
+  <script type="module" src="ship-builder.js"></script>
+</body>
+</html>

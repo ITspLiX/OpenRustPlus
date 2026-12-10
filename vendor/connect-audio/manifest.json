@@ -1,0 +1,19 @@
+{
+  "version": "2.2.1",
+  "source": "https://api.nuget.org/v3-flatcontainer/",
+  "license": "MIT",
+  "files": [
+    {
+      "file": "NAudio.Core.dll",
+      "sha256": "fcf493fc47a2f478a65303886b975fbdbf714cbb1f2d79f7fce97e4bb16b01a8"
+    },
+    {
+      "file": "NAudio.Wasapi.dll",
+      "sha256": "618ef0e49d64e7a66dfe64bbf6ae81705b9d9683d8a9f321e5c3024d666bdf82"
+    },
+    {
+      "file": "NAUDIO-LICENSE.txt",
+      "sha256": "303e01786b271eb464b3f43d18a375f2f17d37bc708a37c2fdf45b289fb5bfaa"
+    }
+  ]
+}

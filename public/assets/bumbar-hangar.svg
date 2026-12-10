@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#141c20"/><stop offset="1" stop-color="#41463c"/></linearGradient><radialGradient id="light"><stop stop-color="#bea56d" stop-opacity=".25"/><stop offset="1" stop-color="#151b1d" stop-opacity="0"/></radialGradient><pattern id="floor" width="140" height="140" patternUnits="userSpaceOnUse"><path d="M0 0H140V140" fill="none" stroke="#93967b" stroke-opacity=".1"/></pattern></defs>
+<path fill="url(#sky)" d="M0 0h1920v1080H0z"/><ellipse cx="1180" cy="400" rx="900" ry="670" fill="url(#light)"/>
+<g fill="none" stroke="#748071" stroke-opacity=".2" stroke-width="3"><path d="M100 1080V150L960 0l860 150v930M100 150l860 300 860-300M960 450v380M100 730h1720M100 370h1720M100 550h1720"/><path d="M100 150l1720 580M1820 150 100 730"/></g>
+<path d="M0 810h1920v270H0z" fill="#12191a"/><path d="M0 810h1920v270H0z" fill="url(#floor)"/>
+<g transform="translate(1080 390) rotate(-12)" fill="#11191c" stroke="#a1a78c" stroke-opacity=".38" stroke-width="2"><path d="m0-210 17 130 55 25 16 75L315 130v28L80 105 28 98l-8 115 76 50v19L0 260l-96 22v-19l76-50-8-115-52 7-235 53v-28L-88 20l16-75 55-25Z"/><path d="M0-180v430M-75 100l150 0M-70-50l140 0" fill="none"/></g>
+<g transform="translate(1200 910)" fill="#0b1214" stroke="#8f987a" stroke-opacity=".45" stroke-width="2"><path d="m-250-85 62-40h190l80 40 12 58h-374zM-145-125l30-60h97l42 60M-18-160h250v14H-18"/><rect x="-280" y="-30" width="390" height="72" rx="34"/><path d="M-250 5h330"/><circle cx="-225" cy="6" r="24"/><circle cx="-155" cy="6" r="24"/><circle cx="-85" cy="6" r="24"/><circle cx="-15" cy="6" r="24"/><circle cx="55" cy="6" r="24"/></g>
+<g fill="#d0bb82" opacity=".2" font-family="monospace" letter-spacing="10"><text x="110" y="1020" font-size="54">BUMBAR // FLIGHT OPERATIONS</text><text x="110" y="90" font-size="18">HANGAR 07 · STANDBY</text></g>
+</svg>

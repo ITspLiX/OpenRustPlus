@@ -1,0 +1,54 @@
+# Variante für den Betrieb hinter einem externen Caddy (z. B. auf einem VPS) über Tailscale.
+# TAILSCALE_IP = Tailscale-IP dieses Docker-Hosts (ermitteln mit: tailscale ip -4), in der .env setzen.
+services:
+  openrustplus:
+    build: .
+    image: openrustplus:${ORP_IMAGE_TAG:-latest}
+    restart: unless-stopped
+    env_file: ${ORP_ENV_FILE:-.env}
+    environment:
+      STATS_SERVICE_URL: http://stats:8090
+    networks: [default, player-history]
+    volumes:
+      - orp_data:/data
+    ports:
+      - "${ORP_BIND_IP:-${TAILSCALE_IP:-127.0.0.1}}:${ORP_PORT:-8080}:8080"
+  stats:
+    build:
+      context: .
+      target: stats
+    image: openrustplus-stats:${ORP_IMAGE_TAG:-latest}
+    restart: unless-stopped
+    init: true
+    environment:
+      HOME: /tmp
+      XDG_CONFIG_HOME: /tmp/config
+      XDG_CACHE_HOME: /tmp/cache
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 768m
+    pids_limit: 128
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8090/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+    tmpfs:
+      - /tmp:size=384m,mode=1777
+  redis:
+    image: redis:7-alpine
+    profiles: ["cluster"]
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+
+volumes:
+  orp_data:
+  redis_data:
+
+networks:
+  player-history:
+    external: true
+    name: orp-player-history

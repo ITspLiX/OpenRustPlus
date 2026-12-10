@@ -1,0 +1,10 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {createHash} from 'node:crypto';
+const base=path.resolve('public/assets/items');await fs.mkdir(base,{recursive:true});
+const {presets}=JSON.parse(await fs.readFile('public/conveyor-presets/index.json','utf8'));
+const names=new Set();for(const preset of presets)for(const row of JSON.parse(await fs.readFile('public/conveyor-presets/'+preset.file,'utf8')))if(row.TargetItemName)names.add(row.TargetItemName);
+const pending=[...names].sort(),icons=[],errors=[];let index=0;
+await Promise.all(Array.from({length:4},async()=>{while(index<pending.length){const short=pending[index++],file=short+'.png',url='https://wiki.rustclash.com/img/items180/'+encodeURIComponent(short)+'.png';try{let bytes;try{bytes=await fs.readFile(path.join(base,file));}catch{const r=await fetch(url,{signal:AbortSignal.timeout(15000)});if(!r.ok||!r.headers.get('content-type')?.startsWith('image/png'))throw new Error('HTTP '+r.status);bytes=Buffer.from(await r.arrayBuffer());if(bytes.length>1000000||!bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])))throw new Error('Invalid PNG');await fs.writeFile(path.join(base,file),bytes);}icons.push({short,file,source:url,sha256:createHash('sha256').update(bytes).digest('hex')});}catch(e){errors.push({short,error:e.message});}}}));
+if(errors.length)throw new Error(JSON.stringify(errors));
+icons.sort((a,b)=>a.short.localeCompare(b.short));await fs.writeFile(path.join(base,'manifest.json'),JSON.stringify({description:'Actual Rust item artwork for the supplied Conveyor templates; Facepunch game content, served locally.',icons},null,2)+'\n');console.log('Bundled '+icons.length+' real item icons for all supplied templates.');

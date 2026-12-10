@@ -1,0 +1,101 @@
+{
+  "source": "Local installed Rust game assets, Facepunch Studios",
+  "unityVersion": "6000.3.26x1-2",
+  "bundle": "shared/textures.0.bundle",
+  "assetFile": "CAB-92bf9b10df3c708440c2a5e5ee940f12",
+  "prefabSource": "BuildPlayer-AssetScene-prefabs",
+  "method": "Original UI Image sprite reference -> Texture2D -> selected resource byte range, UnityPy decode. No redraw or generated substitute.",
+  "icons": [
+    {
+      "type": "crate",
+      "sprite": "crate",
+      "spritePathId": "-1202954261128228110",
+      "texture": "crate",
+      "texturePathId": "-6482320609116277177",
+      "width": 512,
+      "height": 512,
+      "resourceOffset": 1048164992,
+      "resourceSize": 349552,
+      "file": "crate.png",
+      "sha256": "868379ac9b17fcf754073bab2bf22692885c7c99c5b54d0a003229e46a9ba57f"
+    },
+    {
+      "type": "ch47",
+      "sprite": "chinook_map_body",
+      "spritePathId": "1968145888646562586",
+      "texture": "chinook_map_body",
+      "texturePathId": "5173037485705234461",
+      "width": 128,
+      "height": 128,
+      "resourceOffset": 4849512288,
+      "resourceSize": 21872,
+      "file": "ch47.png",
+      "sha256": "7d4c5237a008a26b7d79381a8152139cdf19ef6d117f38592c3386afc8704364"
+    },
+    {
+      "type": "heli",
+      "sprite": "icon-patrol-helicopter",
+      "spritePathId": "3756036496837050149",
+      "texture": "icon-patrol-helicopter",
+      "texturePathId": "1685088403145835036",
+      "width": 129,
+      "height": 129,
+      "resourceOffset": 3675932928,
+      "resourceSize": 66564,
+      "file": "heli.png",
+      "sha256": "94e98916b3c31fb551270cf1cc7282da07559d243d6db2f650307ddef91f7a2d"
+    },
+    {
+      "type": "cargo",
+      "sprite": "cargo_ship_body",
+      "spritePathId": "-8223547121876652517",
+      "texture": "cargo_ship_body",
+      "texturePathId": "-7194999811533800923",
+      "width": 256,
+      "height": 256,
+      "resourceOffset": 812677216,
+      "resourceSize": 87408,
+      "file": "cargo.png",
+      "sha256": "6c4da26345cd6b406621987c4f82f223e72c615742dc8d52362df8f1505beef2"
+    },
+    {
+      "type": "rotor",
+      "sprite": "chinook_map_blades",
+      "spritePathId": "7800055140969019608",
+      "texture": "chinook_map_blades",
+      "texturePathId": "8534937119799731282",
+      "width": 128,
+      "height": 128,
+      "resourceOffset": 6035732496,
+      "resourceSize": 21872,
+      "file": "rotor.png",
+      "sha256": "b6075357fc22d136eb8cdafc5876f1f76f9ebee88aa91d9eaa3fe70d60dc602d"
+    },
+    {
+      "type": "shop",
+      "sprite": "store",
+      "spritePathId": "-8671645860868588247",
+      "texture": "store",
+      "texturePathId": "-7952754998839172679",
+      "width": 256,
+      "height": 256,
+      "resourceOffset": 516166256,
+      "resourceSize": 87408,
+      "file": "shop.png",
+      "sha256": "6ed6cb069e71242ee3dcfe6c27658a08aed0dab5c7bb6db9cf441b5c8bd31b8d"
+    },
+    {
+      "type": "train",
+      "sprite": "train",
+      "spritePathId": "5295905519637665295",
+      "texture": "train",
+      "texturePathId": "7706905235061900240",
+      "width": 128,
+      "height": 128,
+      "resourceOffset": 5660540880,
+      "resourceSize": 21872,
+      "file": "train.png",
+      "sha256": "b5e961c389b3c104998c48ec03205624e4dcca304950536a0938cc9aea48c118"
+    }
+  ]
+}

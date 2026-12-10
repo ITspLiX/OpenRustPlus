@@ -1,0 +1,20 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {EventEmitter} from 'node:events';import {mkdtemp,rm} from 'node:fs/promises';import os from 'node:os';import path from 'node:path';
+import {createServerRoster} from '../src/server-roster.js';
+test('standalone roster API requires login and enforces viewing, tracking and target configuration roles',async t=>{
+ const dir=await mkdtemp(path.join(os.tmpdir(),'orp-roster-'));process.env.DATA_DIR=dir;const auth=await import('../src/auth.js'),{createServer}=await import('../src/server.js');
+ auth.addUser('owner','test-password-1','admin');auth.addUser('member','test-password-2','member');auth.addUser('viewer','test-password-3','viewer');
+ const app={data:{tracked:[],deaths:[],notes:[]},save(){}},rust=Object.assign(new EventEmitter(),{connected:true,s:{serverId:'one',info:{name:'Fixture Rust server'}}});
+ const roster=createServerRoster({app,rust,query:async()=>[{index:0,name:'Raider',score:0,durationSeconds:60}]});
+ const server=createServer({app,rust,roster,heat:{},settings:{data:{}},pairing:{},commands:{},polls:new EventEmitter(),mapjob:new EventEmitter()});await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(async()=>{await new Promise(r=>server.close(r));await rm(dir,{recursive:true,force:true});});
+ const base='http://127.0.0.1:'+server.address().port,headers=user=>({'Content-Type':'application/json',Cookie:'orp='+auth.makeToken({username:user})}),send=(url,user,method,body)=>fetch(base+url,{method,headers:headers(user),body:body?JSON.stringify(body):undefined});
+ assert.equal((await fetch(base+'/api/server-players')).status,401);
+ assert.equal((await send('/api/server-players/target','member','PUT',{host:'203.0.113.10',port:28015,serverId:'one'})).status,403);
+ assert.equal((await send('/api/server-players/target','owner','PUT',{host:'203.0.113.10',port:28015,serverId:'old'})).status,400);
+ assert.equal((await send('/api/server-players/target','owner','PUT',{host:'203.0.113.10',port:28015,serverId:'one'})).status,200);
+ const list=await(await send('/api/server-players','viewer','GET')).json();assert.equal(list.players[0].name,'Raider');assert.equal(list.serverId,'one');
+ assert.equal((await send('/api/server-players/track','viewer','POST',{key:list.players[0].key})).status,403);
+ assert.equal((await send('/api/server-players/track','member','POST',{key:list.players[0].key})).status,200);
+ assert.equal((await send('/api/server-players/track/'+list.players[0].key,'member','DELETE')).status,200);
+ assert.equal(roster.list().length,0);
+ assert.equal((await send('/api/server-players/track','member','POST',{key:'forged'})).status,400);
+});

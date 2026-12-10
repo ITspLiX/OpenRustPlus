@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark">
+<title>Account · OpenRustPlus</title><script src="prefs-init.js"></script><link rel="stylesheet" href="style.css">
+</head>
+<body class="account-page">
+  <header class="builder-head"><a class="builder-back" href="/">← OpenRustPlus</a><strong>Account &amp; builder invitations</strong></header>
+  <main class="account-main">
+    <p id="accountMessage" role="status"></p>
+    <section class="account-section">
+      <h1 id="accountName">Your account</h1><h2>Steam account</h2>
+      <p id="steamStatus">Loading…</p>
+      <p id="friendsStatus" class="hint"></p>
+      <p class="dim">Link Steam to receive builder invitations sent to your Steam ID. Your Steam password is entered on Steam’s website.</p>
+      <button id="linkSteam" class="primary" disabled>Link Steam account</button>
+      <form id="unlinkSteam" class="hidden account-form">
+        <label>Your OpenRustPlus password<input id="unlinkPassword" type="password" autocomplete="current-password" required></label>
+        <button type="submit">Unlink Steam account</button>
+      </form>
+    </section>
+    <section class="account-section"><h2>Discord account</h2><p id="discordStatus">Loading…</p><p class="dim">Link Discord to this account first. Signing in with that Discord identity then opens this exact ORP account and keeps its permissions. Matching display names never merge accounts.</p><button id="linkDiscord">Link Discord account</button><form id="unlinkDiscord" class="hidden account-form"><label>Your ORP password<input id="discordUnlinkPassword" type="password" autocomplete="current-password" required></label><button type="submit">Unlink Discord</button></form><details id="discordLoginSetup" hidden><summary>Discord sign-in setup · Admin</summary><p>Create an OAuth2 application in the Discord Developer Portal. Add this exact redirect URI:</p><code id="discordRedirect"></code><form id="discordConfigForm" class="account-form"><label>Application client ID<input id="discordClientId" required></label><label>OAuth client secret<input id="discordClientSecret" type="password" autocomplete="new-password" placeholder="Leave blank to keep the configured secret"></label><button type="submit">Save Discord sign-in settings</button></form><p class="dim">Only the identify scope is requested. Bot tokens and webhook URLs cannot replace the OAuth client secret.</p></details></section>
+    <section class="account-section"><h2>Builder invitations</h2><p class="dim">Accept an invitation to gain building rights and open the shared base or ship.</p><div id="incomingInvites">Loading…</div></section>
+    <section class="account-section"><h2>Invitations you sent</h2><div id="outgoingInvites">Loading…</div></section>
+  </main>
+  <script type="module" src="account.js"></script>
+</body>
+</html>

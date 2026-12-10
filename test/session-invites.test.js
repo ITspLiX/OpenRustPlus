@@ -1,0 +1,23 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { issueSessionInvite, acceptSessionInvite, revokeSessionInvite } from '../src/session-invites.js';
+test('dashboard links are hashed, single-use, expire and recheck inviter authority', () => {
+  const admin = { username: 'owner', role: 'admin' }, viewer = { username: 'guest', role: 'viewer' };
+  const users = [admin, viewer], data = {};
+  assert.throws(() => issueSessionInvite(data, viewer), /administrators/);
+  const ticket = issueSessionInvite(data, admin, 100);
+  assert.equal(JSON.stringify(data).includes(ticket.code), false);
+  assert.equal(acceptSessionInvite(data, ticket.code, viewer, users, 101), 'member');
+  assert.throws(() => acceptSessionInvite(data, ticket.code, viewer, users, 102), /expired/);
+  const expired = issueSessionInvite(data, admin, 200);
+  assert.throws(() => acceptSessionInvite(data, expired.code, viewer, users, expired.expiresAt), /expired/);
+  const demoted = issueSessionInvite(data, admin, 300);
+  admin.role = 'member';
+  assert.throws(() => acceptSessionInvite(data, demoted.code, viewer, users, 301), /withdrawn/);
+  admin.role = 'admin';
+  assert.equal(acceptSessionInvite(data, demoted.code, admin, users, 302), 'admin');
+  const revoked = issueSessionInvite(data, admin, 400);
+  assert.throws(() => revokeSessionInvite(data, revoked.id, viewer), /administrators/);
+  revokeSessionInvite(data, revoked.id, admin);
+  assert.throws(() => acceptSessionInvite(data, revoked.code, viewer, users, 401), /expired/);
+});

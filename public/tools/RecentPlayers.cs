@@ -1,0 +1,105 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Threading;
+using System.Web.Script.Serialization;
+using System.Windows.Forms;
+using System.Net;
+using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Security.Cryptography;
+using System.IO.Compression;
+
+static class RecentSteam {
+ [DllImport("kernel32",CharSet=CharSet.Unicode,SetLastError=true)] static extern IntPtr LoadLibraryEx(string name,IntPtr file,uint flags);
+ [DllImport("kernel32",CharSet=CharSet.Ansi)] static extern IntPtr GetProcAddress(IntPtr library,string name);
+ [DllImport("kernel32")] static extern bool FreeLibrary(IntPtr library);
+ [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int InitFlat(IntPtr error);
+ [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate void Action();
+ [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate IntPtr Friends();
+ [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int Count(IntPtr self);
+ [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate ulong Player(IntPtr self,int index);
+ [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate uint Game(IntPtr self,ulong id);
+ [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int Played(IntPtr self,ulong id);
+ [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate IntPtr Name(IntPtr self,ulong id);
+ [UnmanagedFunctionPointer(CallingConvention.Cdecl)] delegate int Persona(IntPtr self,ulong id);
+ [StructLayout(LayoutKind.Sequential,Pack=8)] struct GameInfo {public ulong gameId;public uint ip;public ushort gamePort;public ushort queryPort;public ulong lobby;}
+ [UnmanagedFunctionPointer(CallingConvention.Cdecl)] [return:MarshalAs(UnmanagedType.I1)] delegate bool CurrentGame(IntPtr self,ulong id,out GameInfo info);
+ [UnmanagedFunctionPointer(CallingConvention.Cdecl)] [return:MarshalAs(UnmanagedType.I1)] delegate bool Request(IntPtr self,ulong id,[MarshalAs(UnmanagedType.I1)]bool nameOnly);
+ static T Export<T>(IntPtr library,string name) where T:class {var pointer=GetProcAddress(library,name);if(pointer==IntPtr.Zero)throw new Exception("The installed Steam API does not support "+name+". Update Rust first.");return Marshal.GetDelegateForFunctionPointer(pointer,typeof(T)) as T;}
+ static string Utf8(IntPtr pointer){if(pointer==IntPtr.Zero)return "";var bytes=new List<byte>();for(int i=0;i<1024;i++){byte value=Marshal.ReadByte(pointer,i);if(value==0)break;bytes.Add(value);}return Encoding.UTF8.GetString(bytes.ToArray());}
+ static readonly object SteamLock=new object();
+ public static string Read(string rustFolder,List<ulong> requested=null){lock(SteamLock)return ReadCore(rustFolder,requested);}
+ static string ReadCore(string rustFolder,List<ulong> requested){
+  string dll=Path.Combine(Path.GetFullPath(rustFolder),"RustClient_Data","Plugins","x86_64","steam_api64.dll");
+  if(!File.Exists(dll))throw new Exception("Choose the Rust installation folder containing RustClient_Data.");
+  if(Process.GetProcessesByName("steam").Length==0)throw new Exception("Start Steam and sign in to the account that played Rust.");
+  IntPtr library=LoadLibraryEx(dll,IntPtr.Zero,0x1100);if(library==IntPtr.Zero)throw new Exception("Could not load the installed 64-bit Steam API. Windows error "+Marshal.GetLastWin32Error());
+  string previous=Environment.GetEnvironmentVariable("SteamAppId");bool started=false;Action shutdown=null;
+  try{
+   Environment.SetEnvironmentVariable("SteamAppId","252490");
+   var init=Export<InitFlat>(library,"SteamAPI_InitFlat");shutdown=Export<Action>(library,"SteamAPI_Shutdown");
+   IntPtr initError=Marshal.AllocHGlobal(1024);try{Marshal.WriteByte(initError,0);if(init(initError)!=0)throw new Exception("Steam could not initialize Rust access: "+Utf8(initError));started=true;}finally{Marshal.FreeHGlobal(initError);}
+   IntPtr self=Export<Friends>(library,"SteamAPI_SteamFriends_v017")();if(self==IntPtr.Zero)throw new Exception("Steam Friends is unavailable.");
+   var count=Export<Count>(library,"SteamAPI_ISteamFriends_GetCoplayFriendCount");var player=Export<Player>(library,"SteamAPI_ISteamFriends_GetCoplayFriend");var game=Export<Game>(library,"SteamAPI_ISteamFriends_GetFriendCoplayGame");var played=Export<Played>(library,"SteamAPI_ISteamFriends_GetFriendCoplayTime");var name=Export<Name>(library,"SteamAPI_ISteamFriends_GetFriendPersonaName");var request=Export<Request>(library,"SteamAPI_ISteamFriends_RequestUserInformation");var callbacks=Export<Action>(library,"SteamAPI_RunCallbacks");
+   var ids=new List<ulong>();int total=count(self);if(total<0||total>100000)throw new Exception("Unexpected Steam recent-player count.");
+   if(requested!=null){foreach(ulong id in requested)if(id>0&&!ids.Contains(id)&&ids.Count<100){ids.Add(id);request(self,id,true);}}
+   else for(int i=0;i<total&&ids.Count<500;i++){ulong id=player(self,i);if(id>0&&game(self,id)==252490&&!ids.Contains(id)){ids.Add(id);request(self,id,true);}}
+   if(ids.Count>0)for(int i=0;i<30;i++){callbacks();Thread.Sleep(100);}
+   var current=Export<CurrentGame>(library,"SteamAPI_ISteamFriends_GetFriendGamePlayed");var persona=Export<Persona>(library,"SteamAPI_ISteamFriends_GetFriendPersonaState");
+   var rows=new List<object>();foreach(ulong id in ids){GameInfo info;object presence=null;if(current(self,id,out info)&&info.gameId==252490&&info.ip!=0){string ip=String.Join(".",new[]{(info.ip>>24)&255,(info.ip>>16)&255,(info.ip>>8)&255,info.ip&255});presence=new {ip,gamePort=info.gamePort,queryPort=info.queryPort,observedAt=DateTimeOffset.UtcNow.ToUnixTimeSeconds()};}rows.Add(new {steamId=id.ToString(),name=Utf8(name(self,id)),playedAt=played(self,id),appId=252490,currentGame=presence,steamState=new{state=persona(self,id),observedAt=DateTimeOffset.UtcNow.ToUnixTimeSeconds()}});}
+   return new JavaScriptSerializer().Serialize(new {format="orp-steam-recent-players",version=1,source="Steam GetCoplayFriend",observationOnly=requested!=null,exportedAt=DateTimeOffset.UtcNow.ToUnixTimeSeconds(),players=rows});
+  }finally{if(started&&shutdown!=null)shutdown();Environment.SetEnvironmentVariable("SteamAppId",previous);FreeLibrary(library);}
+ }
+}
+static class RecentPlayersProgram {
+ static string CredentialPath(Uri origin){string root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"OpenRustPlus","SteamLinks");Directory.CreateDirectory(root);using(var sha=SHA256.Create())return Path.Combine(root,BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(origin.AbsoluteUri))).Replace("-","")+".bin");}
+ static string LoadToken(Uri origin){try{return Encoding.UTF8.GetString(ProtectedData.Unprotect(File.ReadAllBytes(CredentialPath(origin)),Encoding.UTF8.GetBytes(origin.AbsoluteUri),DataProtectionScope.CurrentUser));}catch{return "";}}
+ static void SaveToken(Uri origin,string token){File.WriteAllBytes(CredentialPath(origin),ProtectedData.Protect(Encoding.UTF8.GetBytes(token),Encoding.UTF8.GetBytes(origin.AbsoluteUri),DataProtectionScope.CurrentUser));}
+ static Uri Origin(string value){Uri origin;if(!Uri.TryCreate(value.Trim(),UriKind.Absolute,out origin)||origin.Scheme!="https"||!String.IsNullOrEmpty(origin.UserInfo)||origin.AbsolutePath!="/"||!String.IsNullOrEmpty(origin.Query)||!String.IsNullOrEmpty(origin.Fragment))throw new Exception("Enter the HTTPS website origin only.");return origin;}
+ static HttpClient Client(string token){ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;var client=new HttpClient(new HttpClientHandler{AllowAutoRedirect=false});client.Timeout=TimeSpan.FromSeconds(120);if(!String.IsNullOrEmpty(token))client.DefaultRequestHeaders.Authorization=new AuthenticationHeaderValue("Bearer",token);return client;}
+ static async System.Threading.Tasks.Task<Dictionary<string,object>> Post(HttpClient client,Uri origin,string route,object body){var response=await client.PostAsync(new Uri(origin,route),new StringContent(new JavaScriptSerializer().Serialize(body),Encoding.UTF8,"application/json"));if(!response.IsSuccessStatusCode)throw new Exception("Request failed (HTTP "+(int)response.StatusCode+"). Reconnect in the browser if this connection expired or was revoked.");return new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(await response.Content.ReadAsStringAsync());}
+ static readonly string[] UpdateFiles={"OpenRustPlus-Connect.exe","rustplus-config.mjs","README.md","node.exe","NODE-LICENSE.txt","runtime.json","OpenRustPlus-Audio.exe","OpenRustPlus-RecentPlayers.exe","connect-version.json","audio-fingerprints.json","NAudio.Core.dll","NAudio.Wasapi.dll","NAUDIO-LICENSE.txt"};
+ static async System.Threading.Tasks.Task<bool> IsCurrent(Uri origin,string token){
+  using(var client=Client(token)){var response=await client.GetAsync(new Uri(origin,"/api/steam-recent/client-version"));if(!response.IsSuccessStatusCode)throw new Exception("Version check failed. Reconnect if this device access expired.");var remote=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(await response.Content.ReadAsStringAsync());string file=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"runtime.json");if(!File.Exists(file))return false;var local=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(File.ReadAllText(file));return remote.ContainsKey("buildId")&&local.ContainsKey("connectBuildId")&&Convert.ToString(remote["buildId"])==Convert.ToString(local["connectBuildId"]);}
+ }
+ static async System.Threading.Tasks.Task PrepareUpdate(Uri origin,string token){
+  string stage=Path.Combine(Path.GetTempPath(),"orp-update-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(stage);
+  using(var client=Client(token)){var response=await client.GetAsync(new Uri(origin,"/api/steam-recent/client-package"),HttpCompletionOption.ResponseHeadersRead);if(!response.IsSuccessStatusCode)throw new Exception("Update download failed. Reconnect or retry later.");if(response.Content.Headers.ContentLength>200000000)throw new Exception("Update package too large.");var values=response.Headers.GetValues("X-Content-SHA256");string expected=String.Join("",values);byte[] bytes;using(var input=await response.Content.ReadAsStreamAsync())using(var memory=new MemoryStream()){var buffer=new byte[65536];int read;while((read=await input.ReadAsync(buffer,0,buffer.Length))>0){if(memory.Length+read>200000000)throw new Exception("Update package too large.");memory.Write(buffer,0,read);}bytes=memory.ToArray();}using(var sha=SHA256.Create()){string actual=BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-","").ToLowerInvariant();if(actual!=expected.ToLowerInvariant())throw new Exception("Update checksum mismatch. Nothing was installed.");}
+   var seen=new HashSet<string>(StringComparer.OrdinalIgnoreCase);using(var zip=new ZipArchive(new MemoryStream(bytes),ZipArchiveMode.Read)){foreach(var entry in zip.Entries){if(Array.IndexOf(UpdateFiles,entry.FullName)<0||!seen.Add(entry.FullName)||entry.Length>160000000)throw new Exception("Unexpected update payload. Nothing was installed.");using(var source=entry.Open())using(var target=File.Create(Path.Combine(stage,entry.FullName)))source.CopyTo(target);}}
+   foreach(string required in new[]{"OpenRustPlus-Connect.exe","OpenRustPlus-RecentPlayers.exe","connect-version.json","rustplus-config.mjs"})if(!seen.Contains(required))throw new Exception("Incomplete update package.");
+  }
+  string helper=Path.Combine(stage,"ApplyUpdate.exe");File.Copy(Application.ExecutablePath,helper);Process.Start(new ProcessStartInfo(helper,"--apply-update \""+stage+"\" \""+AppDomain.CurrentDomain.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar)+"\""){UseShellExecute=false});
+ }
+ internal static int ApplyUpdate(string stage,string target,bool interactive=true){
+  string backup=Path.Combine(stage,"backup");var replaced=new List<string>();
+  try{stage=Path.GetFullPath(stage);target=Path.GetFullPath(target);if(!stage.StartsWith(Path.Combine(Path.GetTempPath(),"orp-update-"),StringComparison.OrdinalIgnoreCase)||!File.Exists(Path.Combine(target,"OpenRustPlus-Connect.exe")))throw new Exception("Invalid update directory.");
+   foreach(string executable in new[]{"OpenRustPlus-Connect","OpenRustPlus-RecentPlayers","OpenRustPlus-Audio"})foreach(var process in Process.GetProcessesByName(executable)){using(process){if(process.Id==Process.GetCurrentProcess().Id)continue;try{if(String.Equals(Path.GetDirectoryName(process.MainModule.FileName),target,StringComparison.OrdinalIgnoreCase)){process.CloseMainWindow();if(!process.WaitForExit(30000))throw new Exception("Close the active Connect windows before updating.");}}catch(System.ComponentModel.Win32Exception){throw new Exception("Could not close Connect safely. Close its windows and retry.");}}}
+   Thread.Sleep(1000);Directory.CreateDirectory(backup);foreach(string name in UpdateFiles){string source=Path.Combine(stage,name),destination=Path.Combine(target,name);if(!File.Exists(source))continue;if(File.Exists(destination))File.Copy(destination,Path.Combine(backup,name),true);File.Copy(source,destination,true);replaced.Add(name);}
+   if(interactive){MessageBox.Show("Connect was updated. Your settings and saved browser connection were retained.","OpenRustPlus update");Process.Start(Path.Combine(target,"OpenRustPlus-Connect.exe"));}return 0;
+  }catch(Exception error){foreach(string name in replaced){string previous=Path.Combine(backup,name);try{if(File.Exists(previous))File.Copy(previous,Path.Combine(target,name),true);}catch{}}if(interactive)MessageBox.Show("Update failed: "+error.Message+"\nPrevious files were retained where possible.","OpenRustPlus update");return 1;}
+ }
+ [STAThread] public static int Main(string[] args){
+  if(args.Length==2&&args[0]=="--probe"){try{var data=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(RecentSteam.Read(args[1]));Console.WriteLine("Steam recent-player query completed; JSON bytes: "+new JavaScriptSerializer().Serialize(data).Length);return 0;}catch(Exception error){Console.Error.WriteLine(error.Message);return 1;}}
+  if(args.Length==3&&args[0]=="--apply-update")return ApplyUpdate(args[1],args[2]);
+  Application.EnableVisualStyles();var form=new Form{Text="OpenRustPlus · Recent Steam players",Width=640,Height=630,StartPosition=FormStartPosition.CenterScreen};
+  var explanation=new Label{Left=20,Top=20,Width=580,Height=90,Text="Read Steam's recently-played-with list for Rust. This reads Steam IDs and profile names reported to your signed-in Steam client. It does not show who is online now or which Rust server they played on. Nothing is uploaded automatically."};
+  var path=new TextBox{Left=20,Top=122,Width=470,Text=@"C:\Program Files (x86)\Steam\steamapps\common\Rust"};var browse=new Button{Left=500,Top=120,Width=100,Text="Rust folder"};browse.Click+=(s,e)=>{using(var picker=new FolderBrowserDialog()){picker.Description="Select the Rust installation folder";if(picker.ShowDialog()==DialogResult.OK)path.Text=picker.SelectedPath;}};
+  var result=new TextBox{Left=20,Top=215,Width=580,Height=145,Multiline=true,ReadOnly=true,ScrollBars=ScrollBars.Vertical};var read=new Button{Left=20,Top=165,Width=580,Height=36,Text="Read recent Rust players and save import file"};
+  read.Click+=async(s,e)=>{read.Enabled=false;try{result.Text="Reading Steam recent players…";string folder=path.Text;string json=await System.Threading.Tasks.Task.Run(()=>RecentSteam.Read(folder));using(var save=new SaveFileDialog{Filter="JSON file|*.json",FileName="orp-steam-recent-players.json"}){if(save.ShowDialog()==DialogResult.OK){File.WriteAllText(save.FileName,json,new UTF8Encoding(false));result.Text="Saved. Open Server Players on the website and import this JSON under Recently played with. If Steam returned no entries, Rust has not supplied this account with a usable recent-player list.";}else result.Text="Cancelled. Nothing uploaded.";}}catch(Exception error){result.Text=error.Message;}finally{read.Enabled=true;}};
+  var url=new TextBox{Left=20,Top=385,Width=580,Text="https://rustplus.haschk.de"};
+  var urlLabel=new Label{Left=20,Top=365,Width=580,Text="Your OpenRustPlus website"};
+  var pair=new Button{Left=20,Top=420,Width=280,Height=36,Text="Connect once in browser"};
+  var upload=new Button{Left=315,Top=420,Width=285,Height=36,Text="Sync Steam profiles"};
+  var update=new Button{Left=20,Top=466,Width=580,Height=32,Text="Update Connect without reinstalling"};
+  pair.Click+=async(s,e)=>{pair.Enabled=upload.Enabled=false;try{Uri origin=Origin(url.Text);using(var client=Client(null)){var start=await Post(client,origin,"/api/steam-recent/pair/start",new {});string id=(string)start["id"],secret=(string)start["secret"];Process.Start(new Uri(origin,"/players.html?steamPair="+Uri.EscapeDataString(id)).AbsoluteUri);result.Text="Approve Connect in your signed-in website tab. No code to copy.";for(int i=0;i<85;i++){await System.Threading.Tasks.Task.Delay(2000);if(form.IsDisposed)return;var answer=await Post(client,origin,"/api/steam-recent/pair/poll",new {id,secret});if(answer.ContainsKey("token")){SaveToken(origin,(string)answer["token"]);result.Text="Connected for 30 days. Use Sync Steam profiles whenever needed. You can revoke this connection on the website.";return;}}throw new Exception("Browser approval timed out. Click Connect once in browser to retry.");}}catch(Exception error){result.Text=error.Message;}finally{if(!form.IsDisposed)pair.Enabled=upload.Enabled=true;}};
+  upload.Click+=async(s,e)=>{upload.Enabled=read.Enabled=false;try{Uri origin=Origin(url.Text);string token=LoadToken(origin);if(String.IsNullOrEmpty(token))throw new Exception("Click Connect once in browser first. No OTP is needed.");string folder=path.Text;result.Text="Reading Steam profiles…";string json=await System.Threading.Tasks.Task.Run(()=>RecentSteam.Read(folder));using(var client=Client(token)){var body=new JavaScriptSerializer().DeserializeObject(json);var response=await Post(client,origin,"/api/steam-recent/upload",body);result.Text="Synced "+response["count"]+" profiles. Load synced profiles on the website. Current server presence is not inferred.";}}catch(Exception error){result.Text=error.Message;}finally{upload.Enabled=read.Enabled=true;}};
+  update.Click+=async(s,e)=>{update.Enabled=false;try{Uri origin=Origin(url.Text);string token=LoadToken(origin);if(String.IsNullOrEmpty(token))throw new Exception("Connect once in browser before downloading updates.");if(await IsCurrent(origin,token)){result.Text="Connect is already up to date. No download or reinstall needed.";return;}if(MessageBox.Show("Download the latest Connect build from "+origin.Host+" and replace this installation? Connect windows will close; settings and your browser connection are retained.","Update Connect",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;result.Text="Downloading and verifying update…";await PrepareUpdate(origin,token);Application.Exit();}catch(Exception error){result.Text=error.Message;}finally{if(!form.IsDisposed)update.Enabled=true;}};  var monitor=new Button{Left=20,Top=508,Width=580,Height=36,Text="Start monitoring tracked profiles · every 60 seconds"};var monitorTimer=new System.Windows.Forms.Timer{Interval=60000};bool monitoring=false,monitorBusy=false;
+  Func<System.Threading.Tasks.Task> check=async()=>{if(monitorBusy)return;monitorBusy=true;try{Uri origin=Origin(url.Text);string token=LoadToken(origin);if(String.IsNullOrEmpty(token))throw new Exception("Connect once in browser first.");using(var client=Client(token)){var response=await client.GetAsync(new Uri(origin,"/api/steam-recent/watch-targets"));if(!response.IsSuccessStatusCode)throw new Exception("Monitoring access expired. Reconnect in browser.");var data=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(await response.Content.ReadAsStringAsync());var ids=new List<ulong>();foreach(object value in (object[])data["steamIds"]){ulong id;if(UInt64.TryParse(Convert.ToString(value),out id))ids.Add(id);}if(ids.Count==0){result.Text="No tracked Steam profiles. Add Track on the website first.";return;}string folder=path.Text;string json=await System.Threading.Tasks.Task.Run(()=>RecentSteam.Read(folder,ids));await Post(client,origin,"/api/steam-recent/upload",new JavaScriptSerializer().DeserializeObject(json));result.Text="Checked "+ids.Count+" tracked profiles at "+DateTime.Now.ToShortTimeString()+". Steam visibility may hide status. Keep this window open for minute-by-minute monitoring.";}}catch(Exception error){result.Text=error.Message;}finally{monitorBusy=false;}};
+  monitor.Click+=async(s,e)=>{monitoring=!monitoring;monitor.Text=monitoring?"Stop tracked-profile monitoring":"Start monitoring tracked profiles · every 60 seconds";if(monitoring){monitorTimer.Start();await check();}else monitorTimer.Stop();};monitorTimer.Tick+=async(s,e)=>await check();form.FormClosed+=(s,e)=>monitorTimer.Dispose();
+  form.Controls.AddRange(new Control[]{explanation,path,browse,read,result,urlLabel,url,pair,upload,update,monitor});Application.Run(form);return 0;
+ }
+}

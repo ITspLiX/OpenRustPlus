@@ -1,0 +1,39 @@
+{
+  "name": "openrustplus",
+  "version": "1.1.0",
+  "description": "Selbst gehostete Rust+ Companion-Webapp mit Live-Karte, Heatmap, Smart-Device-Steuerung und Chat-Bot",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "build:connect": "node scripts/build-connect.mjs",
+    "prepare:connect-runtime": "node scripts/prepare-connect-runtime.mjs",
+    "test:connect": "node scripts/test-connect.mjs",
+    "test:browser": "node scripts/test-browser.mjs",
+    "package:deploy": "node scripts/package-deploy.mjs",
+    "test": "node --test test/*.test.js",
+    "demo": "DEMO_MODE=1 ADMIN_PASSWORD=demo12345 DATA_DIR=./data-demo node src/index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "overrides": {
+    "request": {
+      "form-data": "2.5.6",
+      "qs": "6.16.2"
+    },
+    "protobufjs": "7.6.6"
+  },
+  "dependencies": {
+    "@liamcottle/rustplus.js": "2.5.0",
+    "express": "4.22.3",
+    "playwright-core": "1.65.1",
+    "redis": "^6.3.1",
+    "ws": "8.22.0"
+  },
+  "devDependencies": {
+    "@tesseract.js-data/eng": "1.0.0",
+    "tesseract.js": "7.0.0"
+  }
+}

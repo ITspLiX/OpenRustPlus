@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Genetics Lab · OpenRustPlus</title>
+  <script src="prefs-init.js?v=splix-r48"></script>
+  <link rel="stylesheet" href="style.css?v=splix-polish-r48">
+  <link rel="stylesheet" href="tool-shell.css?v=workbench-r15">
+  <link rel="stylesheet" href="genetics.css?v=simple-lab-r16">
+</head>
+<body class="genetics-page tool-page">
+  <header class="genetics-head tool-header">
+    <a class="genetics-brand" href="/">+ OpenRustPlus</a>
+    <nav class="tool-switcher" aria-label="Tools"><a href="/players.html">Server Players</a><a href="/genetics.html" aria-current="page">Genetics Lab</a><a href="/conveyor.html" >Conveyor</a></nav>
+    <span class="grow"></span>
+    <label class="tool-theme-control"><span>Theme</span><select id="toolTheme" aria-label="Page theme"></select></label>
+    <a class="genetics-back" href="/">Dashboard</a>
+  </header>
+  <main class="genetics-main">
+    <section class="genetics-hero tool-hero">
+      <div class="tool-emblem"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M15 6c0 15 18 21 18 36M33 6c0 15-18 21-18 36" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M16 11h16M20 19h8M20 29h8M16 37h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+      <div>
+        <p class="genetics-eyebrow">CROSSBREEDING WORKSPACE</p>
+        <h1>Genetics Lab</h1>
+        <p class="dim">Paste your clones. Pick a goal. Find your best match.</p>
+      </div>
+      <div class="genetics-hero-count"><strong id="plantCount">0</strong><span>input clones</span></div>
+    </section>
+    <nav class="genetics-nav" aria-label="Genetics Lab sections">
+      <button class="active" data-view="breeding">Breeding</button>
+      <details class="genetics-tools-menu"><summary>Farm, tea &amp; guides</summary><div>
+      <button data-view="farm">Farm Planner</button>
+      <button data-view="tea">Tea Recipes</button>
+      <button data-view="guide">Genetics Guide</button>
+      <button data-view="livestock">Livestock <small>BETA</small></button></div></details>
+    </nav>
+    <div id="geneticsView" aria-live="polite"></div>
+  </main>
+  <script type="module" src="tool-shell.js?v=polish-r48"></script>
+  <script type="module" src="genetics-lab.js?v=lab-ranking-r58"></script>
+</body>
+</html>

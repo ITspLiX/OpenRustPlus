@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Base Builder · OpenRustPlus</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="builder-page">
+  <header class="builder-head">
+    <a class="builder-back" href="/">← OpenRustPlus</a>
+    <div class="grow"><strong id="baseName">Loading base…</strong><span id="baseGrid" class="dim"></span></div>
+    <span id="connection" class="dim">Connecting…</span>
+    <a href="/account.html">Account &amp; invites</a>
+  </header>
+  <main class="builder-main">
+    <section class="builder-tools">
+      <label>Piece<select id="pieceType"></select></label>
+      <label>Grade<select id="pieceGrade"><option value="twig">Twig</option><option value="wood">Wood</option><option value="stone">Stone</option><option value="metal">Metal</option><option value="armored">Armored</option></select></label>
+      <label>Floor<select id="pieceLevel"><option value="0">Ground floor</option><option value="1">Floor 1</option><option value="2">Floor 2</option><option value="3">Floor 3</option><option value="-1">Basement</option></select></label>
+      <label>Selected skin ID<input id="skinId" inputmode="numeric" maxlength="20" placeholder="Default skin" disabled title="Numeric skin ID; the schematic does not preview skin textures"></label><button id="applySkin" disabled>Apply skin</button>
+      <button id="view2d" class="active" aria-pressed="true">2D Plan</button><button id="view3d" aria-pressed="false">3D View</button><button id="rotateCamera" class="hidden" title="Rotate the 3D view">Rotate view</button><button id="walkMode" aria-pressed="false">Walk base</button>
+      <label id="projectionControl" class="hidden">Projection<select id="projection"><option value="perspective">Perspective</option><option value="isometric">Isometric</option></select></label>
+      <label id="azimuthControl" class="hidden">Camera angle<input id="cameraAzimuth" type="range" min="0" max="360" value="45" aria-label="Camera angle"></label>
+      <label id="elevationControl" class="hidden">Camera elevation<input id="cameraElevation" type="range" min="15" max="75" value="35" aria-label="Camera elevation"></label>
+      <button id="rotate">Rotate</button><button id="undo">Undo</button><button id="redo">Redo</button>
+      <button id="toggleDoor" disabled>Open door</button>
+      <button id="interactDoor" class="hidden" disabled>Interact with door (E)</button>
+      <button id="selectAll" title="Select every piece in this plan">Select all</button><button id="clearSelection" title="Clear the current selection">Clear selection</button><button id="moveSelected" title="Move the selected group">Move selected</button>
+      <button id="copySelected" title="Copy selected pieces, then click a destination">Copy selected</button><button id="deleteSelected" title="Delete all selected pieces">Delete selected</button>
+      <button id="invite" class="owner-only hidden">Invite editor</button>
+      <button id="inviteSteam" class="owner-only hidden">Invite by Steam ID</button>
+      <button id="revoke" class="owner-only hidden">Remove edit access</button>
+      <button id="import" title="OpenRustPlus, uMod CopyPaste, or Fortify CopyPaste JSON">Import plan</button><input id="planFile" type="file" accept=".json,application/json" hidden>
+      <button id="export">Export plan</button>
+      <button id="exportCopyPaste" title="Approximate 3 m grid export for the uMod CopyPaste plugin">Export CopyPaste</button>
+    </section>
+    <div class="builder-workspace">
+      <div class="builder-canvas-wrap"><canvas id="plan" aria-label="Shared base plan editor"></canvas></div>
+      <aside class="builder-info">
+        <h2>Shared build</h2><p id="accessText" class="dim"></p>
+        <div id="participants" class="participant-list"></div><p id="walkStatus" class="hint hidden" role="status"></p>
+        <h3>Plan summary</h3><div id="summary"></div>
+        <h3>Structure checks <span id="issueCount" class="dim"></span></h3>
+        <div id="structureIssues" class="structure-issues" aria-live="polite"></div>
+        <h3>Build costs &amp; cupboard range</h3>
+        <label class="economy-player-count">Players counted for group upkeep
+          <input id="authorizedPlayers" type="number" min="0" max="100" step="1" value="1" aria-label="Players counted for group upkeep">
+        </label>
+        <div id="buildEconomy" class="build-economy" aria-live="polite"></div>
+        <p id="viewHint" class="hint">Click an empty grid cell to place a piece. Select a piece to change its grade. Right-click a piece to remove it. Undo only reverses your own latest edit.</p>
+      </aside>
+    </div>
+    <div id="builderError" class="err" role="alert"></div>
+  </main>
+  <script type="module" src="base-builder.js"></script>
+</body>
+</html>

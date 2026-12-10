@@ -1,0 +1,11 @@
+node_modules
+vendor/connect-node
+vendor/compose-check
+data
+data-demo
+data-*
+rustplus.config.json
+.env
+.env.*
+!.env*.example
+*.log

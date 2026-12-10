@@ -1,0 +1,60 @@
+{
+  "presets": [
+    {
+      "id": "clothes",
+      "name": "Clothes",
+      "file": "clothes.json",
+      "ruleCount": 17,
+      "sha256": "937c84e4563c0e9b94f87723f57d9679a1e32275ee721e956c6e57f5f54c4e0c",
+      "originalFile": "Clothes.json"
+    },
+    {
+      "id": "construction-deployables-electrical",
+      "name": "Construction + deployables + electrical",
+      "file": "construction-deployables-electrical.json",
+      "ruleCount": 3,
+      "sha256": "a66940b95169cdaebeebce63568a9d5f12df9c90198ffac74a43969ee068bda5",
+      "originalFile": "Construction + deployables + electrical.json"
+    },
+    {
+      "id": "metal-combat-kit",
+      "name": "Metal Combat Kit",
+      "file": "metal-combat-kit.json",
+      "ruleCount": 13,
+      "sha256": "0c95d35acb5b2d82d6374dfc017bd25381074c6497bbd075584f8406a44a8e24",
+      "originalFile": "Metal Combat Kit.json"
+    },
+    {
+      "id": "boom",
+      "name": "boom",
+      "file": "boom.json",
+      "ruleCount": 11,
+      "sha256": "de82ea4ec0b6aa6bba18276d5ef1389599526b9c827b857b358776b0b9a9136a",
+      "originalFile": "boom.json"
+    },
+    {
+      "id": "comp-filter",
+      "name": "comp filter",
+      "file": "comp-filter.json",
+      "ruleCount": 18,
+      "sha256": "865e7d20e7900e78c9817c8a3a2365a4a729e91e53e0093e9234645d9c65180a",
+      "originalFile": "comp filter.txt"
+    },
+    {
+      "id": "comps",
+      "name": "comps",
+      "file": "comps.json",
+      "ruleCount": 18,
+      "sha256": "5333439e5b40d4e652e49f642269a25d69289539c446b3ac496fda37c8c9c107",
+      "originalFile": "comps.json"
+    },
+    {
+      "id": "guns",
+      "name": "guns",
+      "file": "guns.json",
+      "ruleCount": 30,
+      "sha256": "36525245a2dbb73329613ac2638d86dc6f3fac9938e0b118d5b2a56e4a13e9a8",
+      "originalFile": "guns.json"
+    }
+  ]
+}
