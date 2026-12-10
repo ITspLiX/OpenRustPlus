@@ -57,7 +57,7 @@ function fake({ registerReplies = ['token=FCM-TOKEN-1:abc'], installBody = { aut
 
 test('FCM-Registrierung: Reihenfolge, Header, Formular und Ergebnis', async () => {
   const { fetchFn, calls } = fake();
-  const r = await fcmRegister({ fetchFn, sleep: async () => {} });
+  const r = await fcmRegister({ apiKey: 'test-client-key', fetchFn, sleep: async () => {} });
   assert.deepEqual(r, { gcm: { androidId: '4123456789012345678', securityToken: '9876543210987654321' }, fcm: { token: 'FCM-TOKEN-1:abc' } });
   assert.deepEqual(calls.map((c) => c.path), ['/v1/projects/rust-companion-app/installations', '/checkin', '/c2dm/register3']);
   const inst = JSON.parse(calls[0].opts.body); assert.equal(inst.appId, '1:976529667804:android:d6f1ddeb4403b338fea619'); assert.match(inst.fid, /^[A-Za-z0-9_-]{23}$/); assert.equal(inst.authVersion, 'FIS_v2');
@@ -71,13 +71,13 @@ test('FCM-Registrierung: Reihenfolge, Header, Formular und Ergebnis', async () =
 
 test('FCM-Registrierung: wiederholt bei „Error“, gibt nach 6 Fehlversuchen auf, meldet HTTP-Fehler ohne Antworttext', async () => {
   const ok = fake({ registerReplies: ['Error=PHONE_REGISTRATION_ERROR', 'Error=SERVICE_NOT_AVAILABLE', 'token=T2:x'] });
-  assert.equal((await fcmRegister({ fetchFn: ok.fetchFn, sleep: async () => {} })).fcm.token, 'T2:x');
+  assert.equal((await fcmRegister({ apiKey: 'test-client-key', fetchFn: ok.fetchFn, sleep: async () => {} })).fcm.token, 'T2:x');
   assert.equal(ok.calls.filter((c) => c.path === '/c2dm/register3').length, 3);
   const bad = fake({ registerReplies: ['Error=X'] }); const sleeps = [];
-  await assert.rejects(fcmRegister({ fetchFn: bad.fetchFn, sleep: async (ms) => { sleeps.push(ms); } }), /gcm-register-failed/); assert.deepEqual(sleeps, [1000, 2000, 4000, 8000, 8000]);
-  await assert.rejects(fcmRegister({ fetchFn: fake({ status: { 'android.clients.google.com': 503 } }).fetchFn, sleep: async () => {} }), (e) => /HTTP 503/.test(e.message) && !/geheim/.test(e.message));
-  await assert.rejects(fcmRegister({ fetchFn: fake({ installBody: {} }).fetchFn }), /no-installation-token/);
-  await assert.rejects(fcmRegister({ fetchFn: fake({ registerReplies: ['kein-token'] }).fetchFn }), /no-fcm-token/);
+  await assert.rejects(fcmRegister({ apiKey: 'test-client-key', fetchFn: bad.fetchFn, sleep: async (ms) => { sleeps.push(ms); } }), /gcm-register-failed/); assert.deepEqual(sleeps, [1000, 2000, 4000, 8000, 8000]);
+  await assert.rejects(fcmRegister({ apiKey: 'test-client-key', fetchFn: fake({ status: { 'android.clients.google.com': 503 } }).fetchFn, sleep: async () => {} }), (e) => /HTTP 503/.test(e.message) && !/geheim/.test(e.message));
+  await assert.rejects(fcmRegister({ apiKey: 'test-client-key', fetchFn: fake({ installBody: {} }).fetchFn }), /no-installation-token/);
+  await assert.rejects(fcmRegister({ apiKey: 'test-client-key', fetchFn: fake({ registerReplies: ['kein-token'] }).fetchFn }), /no-fcm-token/);
 });
 
 test('Token bridge only runs on the trusted Rust+ origin', () => {
@@ -137,7 +137,7 @@ const tmp = () => fs.mkdtempSync(path.join(process.cwd(), '.test-tmp-orp-cfg-'))
 
 test('Ablauf: schreibt gültige Datei (nur für den Besitzer lesbar), überschreibt nicht ohne --force', async () => {
   const { fetchFn, calls } = fake(); const cwd = tmp(); const logs = []; let captured;
-  const deps = { fetchFn, cwd, log: (s) => logs.push(s), env: { LANG: 'de_DE.UTF-8', ORP_LOGIN_URL: 'https://attacker.invalid', ORP_BROWSER_FLAGS: '--disable-web-security' }, sleep: async () => {}, capture: async (o) => { captured = o; return 'RUSTPLUS-AUTH-TOKEN'; } };
+  const deps = { fetchFn, cwd, log: (s) => logs.push(s), env: { RUSTPLUS_FIREBASE_API_KEY: 'test-client-key', LANG: 'de_DE.UTF-8', ORP_LOGIN_URL: 'https://attacker.invalid', ORP_BROWSER_FLAGS: '--disable-web-security' }, sleep: async () => {}, capture: async (o) => { captured = o; return 'RUSTPLUS-AUTH-TOKEN'; } };
   assert.equal(await main([], deps), 0);
   const file = path.join(cwd, 'rustplus.config.json'); const cfg = JSON.parse(fs.readFileSync(file, 'utf8'));
   assert.deepEqual(cfg, { fcm_credentials: { gcm: { androidId: '4123456789012345678', securityToken: '9876543210987654321' }, fcm: { token: 'FCM-TOKEN-1:abc' } }, expo_push_token: 'ExponentPushToken[abc]', rustplus_auth_token: 'RUSTPLUS-AUTH-TOKEN' });
@@ -157,7 +157,7 @@ test('Ablauf: schreibt gültige Datei (nur für den Besitzer lesbar), überschre
 
 test('Ablauf: direkter Import speichert standardmäßig keine lokale Token-Datei', async () => {
   const { fetchFn, calls } = fake(), cwd = tmp(), logs = [];
-  const deps = { fetchFn, cwd, log: (s) => logs.push(s), env: { LANG: 'en_US.UTF-8' }, sleep: async () => {}, capture: async () => 'RUSTPLUS-AUTH-TOKEN' };
+  const deps = { fetchFn, cwd, log: (s) => logs.push(s), env: { RUSTPLUS_FIREBASE_API_KEY: 'test-client-key', LANG: 'en_US.UTF-8' }, sleep: async () => {}, capture: async () => 'RUSTPLUS-AUTH-TOKEN' };
   try {
     assert.equal(await main(['--app', 'https://openrustplus.example', '--code', 'a'.repeat(43)], deps), 0);
     const imported = calls.find((c) => c.path === '/api/accounts/import');
@@ -169,7 +169,7 @@ test('Ablauf: direkter Import speichert standardmäßig keine lokale Token-Datei
 });
 
 test('Ablauf: Fehler werden verständlich gemeldet, es wird keine Datei geschrieben', async () => {
-  const cwd = tmp(); const logs = []; const base = { cwd, log: (s) => logs.push(s), env: { LANG: 'en_US.UTF-8' }, sleep: async () => {} };
+  const cwd = tmp(); const logs = []; const base = { cwd, log: (s) => logs.push(s), env: { RUSTPLUS_FIREBASE_API_KEY: 'test-client-key', LANG: 'en_US.UTF-8' }, sleep: async () => {} };
   assert.equal(await main([], { ...base, fetchFn: fake().fetchFn, capture: async () => { throw new Error('browser-closed'); } }), 1);
   assert.match(logs.at(-1), /Failed: The browser was closed before the login finished/);
   assert.equal(await main([], { ...base, fetchFn: fake({ status: { 'exp.host': 500 } }).fetchFn, capture: async () => 'x'.repeat(20) }), 1);
