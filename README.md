@@ -10,6 +10,16 @@ Selbst gehostete **Rust+ Companion-Webapp** für dein Team: Live-Karte mit filte
 
 Die Anwendung ist eine eigene Neuentwicklung (Node.js) auf Basis der MIT-lizenzierten Bibliothek [`@liamcottle/rustplus.js`](https://github.com/liamcottle/rustplus.js). Sie enthält keinen Code aus dem GPL-Projekt *rustplus-desktop*.
 
+## Programmablaufplan
+
+Der folgende Plan zeigt den Anwendungsstart, das Server-Pairing, den Verbindungsaufbau mit Wiederverbindung und die laufende Verarbeitung von Webaktionen, Chatbefehlen und Spielereignissen.
+
+![Programmablaufplan von OpenRustPlus](docs/diagrams/OpenRustPlus-Programmablaufplan.svg)
+
+[Grafik öffnen](docs/diagrams/OpenRustPlus-Programmablaufplan.svg) · [Bearbeitbare Mermaid-Datei](docs/diagrams/OpenRustPlus-Programmablaufplan.mmd)
+
+Die Darstellung ist vereinfacht: Ereignisse und Hintergrunddienste laufen asynchron; die eingezeichnete Schleife steht für die fortlaufende Ereignisverarbeitung.
+
 ## Funktionen
 
 | Bereich | Was geht |
