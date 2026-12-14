@@ -1,10 +1,8 @@
-# OpenRustPlus
+<p align="center">
+  <img src="docs/assets/banner.svg" alt="OpenRustPlus – selbst gehostete Rust+ Companion-Webapp: Live-Karte, Heatmaps, Smart-Geräte, Kameras, Chat-Bot und Discord-Benachrichtigungen" width="100%">
+</p>
 
-## Open Source
-
-Der eigene OpenRustPlus-Quellcode steht unter der [MIT-Lizenz](LICENSE). Abhängigkeiten, Schriften und Spielgrafiken behalten ihre jeweiligen Lizenzen und Rechte; siehe [Drittanbieter-Hinweise](THIRD_PARTY_NOTICES.md). Die MIT-Lizenz erteilt keine Rechte an den Rust-Spielgrafiken von Facepunch Studios. OpenRustPlus ist ein unabhängiges Community-Projekt und keine offizielle Anwendung von Facepunch Studios.
-
-Dieses Repository enthält Quellcode, Tests und Konfigurationsvorlagen. Persönliche Rust+-Konten, Zugangsdaten, Datenbanken und Laufzeitdaten gehören nicht ins Repository. Windows-Connect-Installer werden aus den Quellen erstellt; vorgefertigte Installer sind in diesem Quellstand nicht enthalten.
+<p align="center"><a href="#funktionen">Funktionen</a> · <a href="#installation-auf-proxmox">Installation</a> · <a href="#rust-server-koppeln-einmalig">Server koppeln</a> · <a href="#grenzen">Grenzen</a> · <a href="#lizenz-und-open-source">Lizenz</a></p>
 
 Selbst gehostete **Rust+ Companion-Webapp** für dein Team: Live-Karte mit filterbarer Heatmap, Steuerung von Smart-Geräten, Chat-Bot mit einstellbarem Prefix (Standard `!`), Benachrichtigungen per Teamchat/Discord sowie gemeinsame Basis- und Schiffsbauer.
 
@@ -191,3 +189,9 @@ The Team Stats tab and !stats [name] [lifetime] use the public RustForNoobs Mont
 The account-registration helper requires `RUSTPLUS_FIREBASE_API_KEY` in its process environment. Supply the client key associated with the Rust companion Firebase project through your local secret manager; an arbitrary key from another Google project will not work. The repository no longer embeds that value. Do not put keys in commits, screenshots or shell history. Existing imported accounts do not require re-registration. Rebuild downloadable Connect packages after updating the helper.
 
 Removing a value from the latest source does not erase earlier commits or close GitHub secret-scanning alerts. Only the key owner can restrict or revoke the original key.
+
+## Lizenz und Open Source
+
+Der eigene OpenRustPlus-Quellcode steht unter der [MIT-Lizenz](LICENSE). Abhängigkeiten, Schriften und Spielgrafiken behalten ihre jeweiligen Lizenzen und Rechte; siehe [Drittanbieter-Hinweise](THIRD_PARTY_NOTICES.md). Die MIT-Lizenz erteilt keine Rechte an den Rust-Spielgrafiken von Facepunch Studios. OpenRustPlus ist ein unabhängiges Community-Projekt und keine offizielle Anwendung von Facepunch Studios.
+
+Dieses Repository enthält Quellcode, Tests und Konfigurationsvorlagen. Persönliche Rust+-Konten, Zugangsdaten, Datenbanken und Laufzeitdaten gehören nicht ins Repository. Windows-Connect-Installer werden aus den Quellen erstellt; vorgefertigte Installer sind in diesem Quellstand nicht enthalten.
